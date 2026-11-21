@@ -68,6 +68,9 @@ namespace BlindDelivery.Editor
         /// </summary>
         public static void CheckPrerequisites(BuildTarget target)
         {
+            // Tech Plan §4.10: a level whose data is broken must fail the build, not ship.
+            LevelValidator.ValidateAllLevels();
+
             string[] enabledScenes = SceneList();
             if (enabledScenes.Length == 0)
             {
