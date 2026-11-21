@@ -195,5 +195,24 @@ namespace BlindDelivery.Tests.EditMode
 
             Assert.That(host.SfxSources[0].volume, Is.EqualTo(0.8f).Within(0.0001f));
         }
+
+        [Test]
+        public async Task HapticOnlyMode_SilencesBothBuses_ThenRecovers()
+        {
+            await Booted();
+            host.PlayMusic("loop", 0f);
+            host.PlaySfx("click");
+            host.Tick(0f);
+
+            settings.HapticOnlyMode = true;
+
+            Assert.That(host.MusicSources[host.MusicSources.Count - 1].volume, Is.Zero);
+            Assert.That(host.SfxSources[0].volume, Is.Zero);
+
+            settings.HapticOnlyMode = false;
+
+            Assert.That(host.MusicSources[host.MusicSources.Count - 1].volume, Is.EqualTo(1f).Within(0.0001f));
+            Assert.That(host.SfxSources[0].volume, Is.EqualTo(1f).Within(0.0001f));
+        }
     }
 }

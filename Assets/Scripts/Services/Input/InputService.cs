@@ -272,9 +272,11 @@ namespace BlindDelivery.Services.Input
                     document.rootVisualElement.panel != null)
                 {
                     // A full-screen document is a hit even when its root ignores pointer events.
-                    // Only an actual control under the pointer should swallow a world tap.
+                    // Only an actual control under the pointer should swallow a world tap. Sliders,
+                    // toggles and dropdowns on the settings screen count as controls too.
                     VisualElement picked = document.rootVisualElement.panel.Pick(screen);
-                    if (picked is Button) return true;
+                    if (picked is Button || picked is Toggle || picked is Slider || picked is DropdownField)
+                        return true;
                     continue;
                 }
 

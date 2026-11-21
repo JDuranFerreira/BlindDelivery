@@ -1,5 +1,6 @@
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -68,6 +69,31 @@ namespace BlindDelivery.Gameplay.UI
             {
                 toolbar.RegisterCallback<PointerEnterEvent>(_ => pointerOverToolbar = true);
                 toolbar.RegisterCallback<PointerLeaveEvent>(_ => pointerOverToolbar = false);
+            }
+
+            Button settingsButton = Find<Button>("SettingsButton");
+            if (settingsButton != null) settingsButton.clicked += OpenSettings;
+            Button shopButton = Find<Button>("ShopButton");
+            if (shopButton != null) shopButton.clicked += OpenShop;
+        }
+
+        void OpenShop()
+        {
+            lastUiClick = Time.unscaledTime;
+            if (AppBootstrap.Instance != null &&
+                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            {
+                _ = ui.PushAsync("Shop");
+            }
+        }
+
+        void OpenSettings()
+        {
+            lastUiClick = Time.unscaledTime;
+            if (AppBootstrap.Instance != null &&
+                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            {
+                _ = ui.PushAsync("Settings");
             }
         }
 

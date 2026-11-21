@@ -1,5 +1,7 @@
+using BlindDelivery.Core.Scenes;
 using BlindDelivery.Core.Scoring;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -19,6 +21,7 @@ namespace BlindDelivery.Gameplay.UI
         Label score;
         Label time;
         Label best;
+        Button nextButton;
         IResultState state;
 
         protected override void Bind(VisualElement root)
@@ -48,11 +51,36 @@ namespace BlindDelivery.Gameplay.UI
 
             Button replay = Find<Button>("Replay");
             if (replay != null) replay.clicked += () => state?.Replay();
+
+            nextButton = Find<Button>("NextLevel");
+            if (nextButton != null) nextButton.clicked += LoadNext;
+        }
+
+        void LoadNext()
+        {
+            string next = state != null ? state.NextLevelId : null;
+            if (string.IsNullOrEmpty(next)) return;
+
+            // Dismiss first: an async scene load leaves the overlay up and the tap looks ignored.
+            if (AppBootstrap.Instance != null &&
+                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            {
+                _ = ui.BackAsync();
+            }
+            if (AppBootstrap.Instance != null &&
+                AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
+            {
+                _ = loader.LoadAsync(next);
+            }
         }
 
         void Update()
         {
             if (state == null || !state.HasResult) return;
+
+            if (nextButton != null)
+                nextButton.style.display = string.IsNullOrEmpty(state.NextLevelId)
+                    ? DisplayStyle.None : DisplayStyle.Flex;
 
             StarResult result = state.Result;
             SetText(title, result.Failed ? "RUN FAILED" : "DELIVERED");

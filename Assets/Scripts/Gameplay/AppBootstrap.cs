@@ -37,7 +37,7 @@ namespace BlindDelivery.Gameplay
     public sealed class AppBootstrap : MonoBehaviour
     {
         /// <summary>First real scene loaded once boot succeeds. Level01 is the local test scene.</summary>
-        public const string DefaultFirstScene = "Level01";
+        public const string DefaultFirstScene = "Tutorial01";
 
         [SerializeField] string firstSceneName = DefaultFirstScene;
 
@@ -174,7 +174,7 @@ namespace BlindDelivery.Gameplay
             // Blind systems: haptics and upgrade ownership are engine-free seams registered here
             // so gameplay only receives them; early levels have every upgrade at level 0.
             registry.Register(new HapticsService(Services.Get<ISettingsService>()));
-            registry.Register(new BlindDelivery.Services.Upgrades.UpgradeService());
+            registry.Register(new BlindDelivery.Services.Upgrades.UpgradeService(Services.Get<BlindDelivery.Core.Save.ISaveService>()));
 
             AudioHost audio = gameObject.AddComponent<AudioHost>();
             audio.Library = audioLibrary;

@@ -64,7 +64,7 @@
 
 .toolbar {
     position: absolute;
-    bottom: 0;
+    bottom: 48px;
     left: 0;
     right: 0;
     height: 56px;
@@ -109,7 +109,7 @@
 
 .hint {
     position: absolute;
-    bottom: 62px;
+    bottom: 110px;
     left: 0;
     right: 0;
     padding: 0 6px;

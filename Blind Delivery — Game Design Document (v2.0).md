@@ -2,6 +2,8 @@
 
 *Lemmings-style indirect control. A blindfolded courier carries up to 5 crates from point A to point B.*
 
+> **Implementation update (Phase 8):** this document records what is actually built. The playable slice, fixed-step simulation, placement system, haptic patterns, accessibility settings and shop are in code; bespoke level layouts, the full audio layer set, real SDK providers and leaderboard integration are still planned. Items marked *planned* are design intent, not shipped behaviour.
+
 ## 1. Core Concept
 
 **Genre:** 2D vertical puzzle-platformer with indirect control (Lemmings-inspired) **Platform:** Mobile (iOS/Android), portrait orientation, one-handed play **Session Length:** 2–5 minutes per run **Target Audience:** Casual/puzzle players, accessibility-conscious gamers
@@ -22,7 +24,7 @@
 3. **Run:** the deliveryman walks automatically. The player places, grabs and moves items to guide him toward point B.
 4. **Hazards and crates:** gaps, spikes, wind and traffic threaten the crates he carries.
 5. **Arrival:** reaching point B ends the run. Stars are awarded for crates delivered, a points score and the run time are recorded for the leaderboard.
-6. **Meta:** stars unlock upgrade tiers, credits buy them, then the next level or the daily route.
+6. **Meta:** stars unlock upgrade tiers, credits buy them, then the next level in the route.
 
 **Win condition:** reach point B with at least 1 crate. **Fail condition:** all crates are lost, or the deliveryman is destroyed by a hazard.
 
@@ -129,14 +131,14 @@ Objects fall into two categories:
 - Points floor at zero. They never cause a fail, and nothing adds points back.
 - The final score is whatever is left when the deliveryman reaches point B. Crates do not add points.
 - The pool is shown as a visible meter on the HUD.
-- Points feed the leaderboard and the daily route ranking.
+- Points feed the **points leaderboard** (planned). Run seconds feed a separate **speedrun leaderboard** (planned). A daily route is out of scope.
 
 ### Run timer
 
 - Every run records a **run time**: how long the player takes to complete the level.
 - The timer starts when the prep countdown ends and the deliveryman starts walking; it stops when the run ends, delivered or failed.
 - The elapsed time is displayed on the end-of-run result screen alongside stars and score.
-- **Scoring impact is deferred:** the timer is recorded as a level result but does not change stars or points yet. Later it can become part of the score calculation (for example, a speed bonus or a time-adjusted leaderboard rank). That rule needs its own tuning pass before it goes live.
+- **Scoring impact is deferred:** the timer is recorded as a level result but does not change stars or points yet. It is the intended ranking key for the speedrun leaderboard; no score bonus is applied.
 
 ### Replay loop (three passes per level)
 
@@ -146,7 +148,7 @@ The same level is replayed with a different goal each time. Players are free to 
 2. **Second pass — more deliveries.** After unlocking the **Box Capacity** upgrade, replay the level to carry more crates and finish with more stars: 4 crates adds a gold bonus star, 5 gives the **"3 stars plus plus"** rating. This is how a cleared level is improved without changing the level itself.
 3. **Third and later passes — speedrun.** Replay to finish in the shortest time and by the shortest route possible. The run timer is the feedback; players try to beat their own best time.
 
-Only the best result per level counts toward the star total used by upgrade gates, so replaying never double counts stars and never takes stars away. Best time is recorded as a separate per-level result alongside best stars and best score; it does not affect stars or points yet (see Run timer above).
+Only the best result per level counts toward the star total used by upgrade gates, so replaying never double counts stars and never takes stars away. Best time is recorded as a separate per-level result alongside best stars and best score; it does not affect stars or points yet (see Run timer above). The result screen offers a bottom-bar **NEXT** action that follows the tutorial route.
 
 ## 6. Level Structure
 
@@ -183,12 +185,18 @@ Each mechanic is introduced exactly once. Later worlds combine or intensify it.
 
 Each world must award enough stars to unlock the upgrades players need next.
 
-### Daily Route
+**Implementation status:** `Level01` is the playable reference level. Tutorial levels 1–5 exist as
+`LevelData` assets and scenes with progressively granted tools (JumpPad; +Cardbox; +Bridge;
++Bubble Gum; +Oil) and are wired into Build Settings, with the game booting into Tutorial01 and
+the result screen's **NEXT** button advancing along the route. The layouts are currently copies of
+the reference level and will be authored individually by the designer; the tool sets and per-level
+point pools/prep/speed values are the implemented part.
 
-- Procedural seed from date + player ID.
-- 3 modifiers from: wind, ice, fog, narrow, reverse.
-- Ranked by points on a global leaderboard, with ghost replay.
-- Reward: cosmetic or upgrade token.
+### Leaderboard (planned)
+
+- Two rankings on the same levels: **most points** (efficiency) and **fewest seconds** (speedrun).
+- No date-based rotation and no daily route; this feature was cut from scope.
+- Ghost replay and platform leaderboard integration remain planned (Phase 10).
 
 ## 7. Upgrade System (Persistent)
 
@@ -206,9 +214,14 @@ Every upgrade tier has two requirements. **Stars** act as a gate: the player mus
 | Beacon Duration | 3 | +2s ping duration on top of the 1s base | 100/300/900 |
 | Cargo Insurance | 3 | 1 crate survives loss per run | 300/900/2700 |
 
-Star thresholds per tier are still to be defined and tuned with the world star counts.
+**Star gates (implemented, starting values):** all star totals count the best result per level.
+Tier gates are 0/5/12/24/40 (Items on Map), 0/8/18/30 (Range and Refresh), 3/10/24 (Slow-Down,
+Prep Time, Haptic Sensitivity), 6/20 (Box Capacity), 5/14/30 (Beacon Duration) and 8/20/40
+(Cargo Insurance). These are tuning values, not final balance.
 
-**Currency:** Credits, earned per level completed, daily bonus and ad reward.
+**Currency (implemented):** a level's first completion grants 100 credits; replays grant nothing.
+Daily bonuses, rewarded-ad credit boosts and purchases are planned but not implemented. Stars are
+never spent — they only gate tiers.
 
 ## 8. Controls & UI
 
@@ -220,9 +233,14 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 | Place item | Tap a valid spot on the map |
 | Move placed item | Press and hold it, then drag to a new spot |
 | Cancel placement | Long-press the ghost, or tap outside the map |
-| Pause / menu | Top-right button |
+| Settings / Shop | **A11Y** and **SHOP** buttons in the bottom action bar |
 
 **Toolbar (bottom):** shows the level's tools with icon and a cooldown ring under each placed item. Locked objects are greyed out, and tapping one opens the upgrade screen.
+
+**Implementation note:** every actionable button (toolbar tools, A11Y, SHOP, CLOSE, REPLAY, NEXT)
+lives in one bottom action bar pinned near the bottom of the portrait screen. Verified in the live
+Editor at ~95% of document height for primary buttons and ~86% for tool buttons. No action control
+belongs in the top HUD: one-handed reach is a requirement, not a preference.
 
 **HUD (top):**
 
@@ -243,7 +261,14 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 | Item placement | Satisfying "thock", pitch = object type |
 | Ambient | District-specific (traffic, wind, machinery) |
 
-**Haptic patterns (iOS Taptic / Android VibrationEffect):**
+**Implementation status:** passive echolocation is a procedural hum in `EcholocationAudio` (pitch
+rises with proximity) and the haptic vocabulary below is authored as engine-free pattern data in
+`HapticPatterns`. Playback is currently a timed sequence through `Handheld.Vibrate` with intensity
+scaling and cue supersession; native per-motor amplitudes (iOS Taptic / Android VibrationEffect)
+are planned. Footsteps, the rising edge tone, the beacon ping clip and district ambience are not
+implemented yet. Haptic-only mode silences both audio buses and the hum while keeping haptics.
+
+**Haptic patterns (target backend: iOS Taptic / Android VibrationEffect):**
 
 | Event | Pattern |
 | --- | --- |
@@ -269,6 +294,12 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 | Audio description | Optional narrator for level events |
 | Assist mode | Optional slow-motion or pause-and-place for item placement |
 
+**Implementation status:** haptic-only, high contrast, assist mode, text scaling (100–200%) and the
+three colour-blind palettes are persisted settings with an in-game **A11Y** screen. A presenter
+applies high-contrast/palette/assist styling and scales labels; the palettes currently change panel
+colours only, and assist mode has no slow-motion behaviour yet. Screen reader, audio description
+and reduced motion remain planned.
+
 ## 11. Monetization
 
 | Vector | Implementation |
@@ -279,6 +310,10 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 | No forced ads | Opt-in only, respects consent |
 
 Stars gate upgrades and cannot be bought, so progression stays skill-based.
+
+**Implementation status:** all providers are stubs behind service seams (`IAdService`,
+`IPurchaseService`, `IGameServices`, `INotificationService`). No store, ad SDK or battle pass is
+integrated; no rewarded retry flow is wired.
 
 ## 12. Risks & Mitigations
 
@@ -293,10 +328,13 @@ Stars gate upgrades and cannot be bought, so progression stays skill-based.
 
 ## 13. Open Questions
 
-- Star thresholds for each upgrade tier.
-- Point pool size and per-item move costs for each level.
-- Cooldown length per item type.
+- Final balance of the tier star gates and credit costs (current values are starting points).
+- Point pool size and per-item move costs for each bespoke level; defaults live in `GameBalance`.
+- Cooldown length per item type (defaults live in `GameBalance`).
 - Whether Safe Fall Height changes from 3 to 2 after balance testing.
+- Layout of tutorial levels 1–5 and the later worlds (designer-authored).
+- Audio layer authoring and native haptic backend.
+- Platform leaderboard integration for points and seconds; no daily route.
 - Launch checklist and technical architecture, moved to a separate tech doc.
 
 *End of Design Document — v2.0*

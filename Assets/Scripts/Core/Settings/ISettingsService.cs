@@ -12,7 +12,22 @@ namespace BlindDelivery.Core.Settings
         VibrationEnabled,
         LanguageCode,
         QualityLevel,
-        TargetFrameRate
+        TargetFrameRate,
+        HapticIntensity,
+        HapticOnlyMode,
+        HighContrast,
+        AssistMode,
+        TextScale,
+        ColorBlindPalette
+    }
+
+    /// <summary>Colour palettes from GDD §10. None is the default rendering.</summary>
+    public enum ColorBlindPalette
+    {
+        None,
+        Deuteranope,
+        Protanope,
+        Tritanope
     }
 
     /// <summary>
@@ -46,6 +61,24 @@ namespace BlindDelivery.Core.Settings
 
         /// <summary>Frames per second the game asks for; 0 or negative leaves it untouched.</summary>
         int TargetFrameRate { get; set; }
+
+        /// <summary>0..1, clamped. Scales every haptic cue; 0 disables them without hiding the setting.</summary>
+        float HapticIntensity { get; set; }
+
+        /// <summary>When true, gameplay cues are delivered by touch only and audio cues are suppressed.</summary>
+        bool HapticOnlyMode { get; set; }
+
+        /// <summary>High-contrast outlines for low-vision players (GDD §10).</summary>
+        bool HighContrast { get; set; }
+
+        /// <summary>Pause-and-place / slow-motion assistance for item placement (GDD §10).</summary>
+        bool AssistMode { get; set; }
+
+        /// <summary>UI text scale, 1..2 (GDD §10).</summary>
+        float TextScale { get; set; }
+
+        /// <summary>Active colour-blind palette; persisted by index so the enum can be extended safely.</summary>
+        ColorBlindPalette ColorBlindPalette { get; set; }
     }
 }
 

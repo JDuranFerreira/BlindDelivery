@@ -178,7 +178,11 @@ namespace BlindDelivery.Services.Audio
         {
             // Music channel gains: silent until something is running, split progress during a fade,
             // and zero again once music stops. Sfx sources carry their own per-cue emphasis.
-            float musicEffective = AudioMath.EffectiveVolume(settings.MusicVolume, settings.MusicMuted, duck);
+            // Haptic-only mode is a zero-audio accessibility mode: every cue must reach the player
+            // by touch, so both buses are silent regardless of their individual volume settings.
+            bool silent = settings.HapticOnlyMode;
+            float musicEffective = silent ? 0f :
+                AudioMath.EffectiveVolume(settings.MusicVolume, settings.MusicMuted, duck);
             float fadeProgress = fading ? Mathf.Clamp01(fadeClock / Math.Max(0.0001f, fadeDuration)) : 0f;
             for (int i = 0; i < musicSources.Count; i++)
             {
@@ -195,7 +199,8 @@ namespace BlindDelivery.Services.Audio
                 musicSources[i].volume = musicEffective * gain;
             }
 
-            float sfxEffective = AudioMath.EffectiveVolume(settings.SfxVolume, settings.SfxMuted, duck);
+            float sfxEffective = silent ? 0f :
+                AudioMath.EffectiveVolume(settings.SfxVolume, settings.SfxMuted, duck);
             for (int i = 0; i < sfxSources.Count; i++)
             {
                 sfxSources[i].volume = sfxEffective * Mathf.Clamp(sfxVolumeScale[i], 0f, 4f);
@@ -311,6 +316,7 @@ namespace BlindDelivery.Services.Audio
                 case SettingsKey.SfxVolume:
                 case SettingsKey.MusicMuted:
                 case SettingsKey.SfxMuted:
+                case SettingsKey.HapticOnlyMode:
                     ApplyVolumes();
                     break;
             }

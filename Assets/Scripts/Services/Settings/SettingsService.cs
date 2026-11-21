@@ -26,6 +26,12 @@ namespace BlindDelivery.Services.Settings
         const string LanguageKey = Prefix + "language-code";
         const string QualityKey = Prefix + "quality-level";
         const string FrameRateKey = Prefix + "target-frame-rate";
+        const string HapticIntensityKey = Prefix + "haptic-intensity";
+        const string HapticOnlyKey = Prefix + "haptic-only";
+        const string HighContrastKey = Prefix + "high-contrast";
+        const string AssistModeKey = Prefix + "assist-mode";
+        const string TextScaleKey = Prefix + "text-scale";
+        const string ColorBlindKey = Prefix + "color-blind-palette";
 
         readonly IEventBus bus;
         readonly IPrefsStore prefs;
@@ -38,6 +44,12 @@ namespace BlindDelivery.Services.Settings
         string languageCode = string.Empty;
         int qualityLevel = -1;
         int targetFrameRate = 0;
+        float hapticIntensity = 1f;
+        bool hapticOnlyMode;
+        bool highContrast;
+        bool assistMode;
+        float textScale = 1f;
+        ColorBlindPalette colorBlindPalette = ColorBlindPalette.None;
 
         public SettingsService(IEventBus bus, IPrefsStore prefs)
         {
@@ -94,6 +106,37 @@ namespace BlindDelivery.Services.Settings
             if (prefs.TryGetInt(FrameRateKey, out int frameRateStored))
             {
                 targetFrameRate = frameRateStored;
+            }
+
+            if (prefs.TryGetFloat(HapticIntensityKey, out float hapticStored))
+            {
+                hapticIntensity = Mathf.Clamp(hapticStored, 0f, 1f);
+            }
+
+            if (prefs.TryGetInt(HapticOnlyKey, out int hapticOnlyStored))
+            {
+                hapticOnlyMode = hapticOnlyStored != 0;
+            }
+
+            if (prefs.TryGetInt(HighContrastKey, out int highContrastStored))
+            {
+                highContrast = highContrastStored != 0;
+            }
+
+            if (prefs.TryGetInt(AssistModeKey, out int assistStored))
+            {
+                assistMode = assistStored != 0;
+            }
+
+            if (prefs.TryGetFloat(TextScaleKey, out float textScaleStored))
+            {
+                textScale = Mathf.Clamp(textScaleStored, 1f, 2f);
+            }
+
+            if (prefs.TryGetInt(ColorBlindKey, out int paletteStored) &&
+                paletteStored >= 0 && paletteStored <= (int)ColorBlindPalette.Tritanope)
+            {
+                colorBlindPalette = (ColorBlindPalette)paletteStored;
             }
         }
 
@@ -222,6 +265,83 @@ namespace BlindDelivery.Services.Settings
                 prefs.Save();
                 ApplySystemSettings();
                 Publish(SettingsKey.TargetFrameRate);
+            }
+        }
+
+        public float HapticIntensity
+        {
+            get => hapticIntensity;
+            set
+            {
+                if (ChangeFloat(HapticIntensityKey, ref hapticIntensity, value))
+                {
+                    Publish(SettingsKey.HapticIntensity);
+                }
+            }
+        }
+
+        public bool HapticOnlyMode
+        {
+            get => hapticOnlyMode;
+            set
+            {
+                if (ChangeInt(HapticOnlyKey, ref hapticOnlyMode, value ? 1 : 0, hapticOnlyMode ? 1 : 0))
+                {
+                    Publish(SettingsKey.HapticOnlyMode);
+                }
+            }
+        }
+
+        public bool HighContrast
+        {
+            get => highContrast;
+            set
+            {
+                if (ChangeInt(HighContrastKey, ref highContrast, value ? 1 : 0, highContrast ? 1 : 0))
+                {
+                    Publish(SettingsKey.HighContrast);
+                }
+            }
+        }
+
+        public bool AssistMode
+        {
+            get => assistMode;
+            set
+            {
+                if (ChangeInt(AssistModeKey, ref assistMode, value ? 1 : 0, assistMode ? 1 : 0))
+                {
+                    Publish(SettingsKey.AssistMode);
+                }
+            }
+        }
+
+        public float TextScale
+        {
+            get => textScale;
+            set
+            {
+                float clamped = Mathf.Clamp(value, 1f, 2f);
+                if (Math.Abs(textScale - clamped) < 0.0001f) return;
+
+                textScale = clamped;
+                prefs.SetFloat(TextScaleKey, clamped);
+                prefs.Save();
+                Publish(SettingsKey.TextScale);
+            }
+        }
+
+        public ColorBlindPalette ColorBlindPalette
+        {
+            get => colorBlindPalette;
+            set
+            {
+                if (colorBlindPalette == value) return;
+
+                colorBlindPalette = value;
+                prefs.SetInt(ColorBlindKey, (int)value);
+                prefs.Save();
+                Publish(SettingsKey.ColorBlindPalette);
             }
         }
 

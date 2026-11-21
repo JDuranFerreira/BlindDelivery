@@ -2,6 +2,7 @@ using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Haptics;
 using BlindDelivery.Core.Items;
 using BlindDelivery.Core.Movement;
+using BlindDelivery.Core.Settings;
 using BlindDelivery.Core.Sensory;
 using BlindDelivery.Core.Upgrades;
 using BlindDelivery.Gameplay.Items;
@@ -29,6 +30,7 @@ namespace BlindDelivery.Gameplay.Sensory
 
         IHapticsService haptics;
         IUpgradeService upgrades;
+        ISettingsService settings;
         CoreMotor motor;
         float clock;
         float beaconClock;
@@ -49,6 +51,7 @@ namespace BlindDelivery.Gameplay.Sensory
             {
                 AppBootstrap.Instance.Services.TryGet<IHapticsService>(out haptics);
                 AppBootstrap.Instance.Services.TryGet<IUpgradeService>(out upgrades);
+                AppBootstrap.Instance.Services.TryGet<ISettingsService>(out settings);
             }
 
             if (runner != null) runner.Stepped += OnStep;
@@ -73,7 +76,8 @@ namespace BlindDelivery.Gameplay.Sensory
             float wall = ProbeAhead(x, y, facing, warningRangeCells);
             LastReading = SensoryRules.Evaluate(ledge, wall, BeaconDirection(x), warningRangeCells, slowRangeCells);
 
-            tone?.SetWarning(LastReading.WarningIntensity);
+            bool hapticOnly = settings != null && settings.HapticOnlyMode;
+            tone?.SetWarning(hapticOnly ? 0f : LastReading.WarningIntensity);
 
             if (LastReading.WarningIntensity > 0f && !warningActive)
             {

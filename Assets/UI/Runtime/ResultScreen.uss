@@ -58,8 +58,7 @@
 }
 
 .result-button {
-    margin-top: 20px;
-    width: 140px;
-    height: 40px;
-    font-size: 14px;
+    min-width: 140px;
+    height: 32px;
+    font-size: 12px;
 }

@@ -1,0 +1,18 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="ShopRoot" class="shop-root">
+        <ui:VisualElement name="SafeArea" class="safe-area shop-safe-area">
+            <ui:VisualElement name="ShopPanel" class="shop-panel hud-panel">
+                <ui:Label name="ShopTitle" text="UPGRADES" class="shop-title hud-title" />
+                <ui:VisualElement name="WalletRow" class="shop-wallet-row">
+                    <ui:Label name="Credits" text="Credits 0" class="hud-stat shop-wallet" />
+                    <ui:Label name="Stars" text="Stars 0" class="hud-stat shop-wallet" />
+                </ui:VisualElement>
+                <ui:ScrollView name="UpgradeList" class="shop-list">
+                </ui:ScrollView>
+            </ui:VisualElement>
+            <ui:VisualElement name="ActionBar" class="action-bar">
+                <ui:Button name="CloseShop" text="CLOSE" class="hud-button shop-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

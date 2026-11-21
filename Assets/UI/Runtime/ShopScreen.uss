@@ -1,0 +1,80 @@
+/* Upgrade shop layout. Look-and-feel lives in UI/Theme/Common.uss. */
+
+.shop-root {
+    flex-grow: 1;
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(4, 7, 12, 0.9);
+}
+
+.shop-safe-area {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.shop-panel {
+    width: 90%;
+    height: 88%;
+    padding: 10px 10px;
+    border-radius: 12px;
+    align-items: stretch;
+}
+
+.shop-title {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 4px;
+}
+
+.shop-wallet-row {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 6px;
+}
+
+.shop-wallet {
+    font-size: 11px;
+}
+
+.shop-list {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.shop-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 38px;
+    padding: 3px 5px;
+    margin-bottom: 3px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
+}
+
+.shop-row-name {
+    font-size: 11px;
+    width: 42%;
+    -unity-text-align: middle-left;
+}
+
+.shop-row-info {
+    font-size: 9px;
+    width: 31%;
+    -unity-text-align: middle-center;
+    color: rgb(160, 185, 205);
+}
+
+.shop-row.locked .shop-row-info {
+    color: rgb(230, 150, 90);
+}
+
+.shop-row-buy {
+    width: 25%;
+    height: 26px;
+    font-size: 10px;
+}
+
+

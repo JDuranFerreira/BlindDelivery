@@ -1,0 +1,45 @@
+/* Accessibility settings screen layout. Look-and-feel lives in UI/Theme/Common.uss. */
+
+.settings-root {
+    flex-grow: 1;
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(4, 7, 12, 0.88);
+}
+
+.settings-safe-area {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.settings-panel {
+    width: 88%;
+    max-height: 92%;
+    padding: 14px 12px;
+    border-radius: 12px;
+    align-items: stretch;
+    justify-content: center;
+}
+
+.settings-title {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 8px;
+}
+
+.settings-toggle,
+.settings-slider,
+.settings-dropdown {
+    margin-top: 7px;
+    font-size: 12px;
+}
+
+.settings-hint {
+    min-height: 16px;
+    margin-top: 10px;
+    -unity-text-align: middle-center;
+}
+
+

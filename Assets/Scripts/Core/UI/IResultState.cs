@@ -10,6 +10,12 @@ namespace BlindDelivery.Core.UI
     {
         bool HasResult { get; }
 
+        /// <summary>Scene name / save id of the level that produced this result.</summary>
+        string LevelId { get; }
+
+        /// <summary>Next tutorial level id, or null on the last one.</summary>
+        string NextLevelId { get; }
+
         StarResult Result { get; }
 
         /// <summary>Points left when the run ended; the efficiency score (GDD §5).</summary>

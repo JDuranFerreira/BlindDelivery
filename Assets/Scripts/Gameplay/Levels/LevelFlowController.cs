@@ -1,7 +1,9 @@
 using BlindDelivery.Core.Scenes;
+using BlindDelivery.Core.Levels;
 using BlindDelivery.Core.Save;
 using BlindDelivery.Core.Scoring;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Core.Upgrades;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Movement;
 using BlindDelivery.Services.UI;
@@ -25,6 +27,10 @@ namespace BlindDelivery.Gameplay.Levels
         const string ResultsKey = "level_results";
 
         public bool HasResult { get; private set; }
+
+        public string LevelId => SceneManager.GetActiveScene().name;
+
+        public string NextLevelId => TutorialRoute.Next(LevelId);
 
         public StarResult Result { get; private set; }
 
@@ -89,11 +95,19 @@ namespace BlindDelivery.Gameplay.Levels
                 return;
             }
 
-            string levelId = SceneManager.GetActiveScene().name;
+            string levelId = LevelId;
             var results = await save.LoadAsync<LevelResultsData>(ResultsKey);
             int stars = Result.Stars + Result.BonusStars;
             results.Record(levelId, ElapsedSeconds, stars);
             await save.SaveAsync(ResultsKey, results);
+
+            // One-time completion reward. The service tracks paid levels, so replays grant nothing.
+            if (AppBootstrap.Instance != null &&
+                AppBootstrap.Instance.Services.TryGet<IUpgradeService>(out IUpgradeService upgrades))
+            {
+                await upgrades.RecordCompletionAsync(
+                    levelId, stars, ElapsedSeconds, UpgradeCatalog.CreditsPerLevel);
+            }
 
             float best = results.BestTime(levelId);
             BestSeconds = best < float.MaxValue ? best : 0f;

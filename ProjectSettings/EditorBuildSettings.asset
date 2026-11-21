@@ -9,6 +9,21 @@ EditorBuildSettings:
     path: Assets/Scenes/Bootstrap.unity
     guid: b03ff9252061f6a4fb861328bde8c182
   - enabled: 1
+    path: Assets/Scenes/Tutorial01.unity
+    guid: e41eec0dc572dae4bb0aef88936fd741
+  - enabled: 1
+    path: Assets/Scenes/Tutorial02.unity
+    guid: e668993bfb7eec84f8bbb25b00cd59b9
+  - enabled: 1
+    path: Assets/Scenes/Tutorial03.unity
+    guid: b8e18d4df2d64cd408244eeafdbd68cd
+  - enabled: 1
+    path: Assets/Scenes/Tutorial04.unity
+    guid: 1c42543c39161d8408bada275a5a2342
+  - enabled: 1
+    path: Assets/Scenes/Tutorial05.unity
+    guid: 75dcc1340df382744b1bb19e6db70136
+  - enabled: 1
     path: Assets/Scenes/Level01.unity
     guid: 1374af9cf1e1d5c4fbf90ceaed42ddeb
   - enabled: 1

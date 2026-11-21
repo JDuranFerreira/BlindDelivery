@@ -1,0 +1,19 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="SettingsRoot" class="settings-root">
+        <ui:VisualElement name="SafeArea" class="safe-area settings-safe-area">
+            <ui:VisualElement name="SettingsPanel" class="settings-panel hud-panel">
+                <ui:Label name="SettingsTitle" text="ACCESSIBILITY" class="settings-title hud-title" />
+                <ui:Toggle name="HapticOnly" label="Haptics only (silent)" class="settings-toggle" />
+                <ui:Toggle name="HighContrast" label="High contrast" class="settings-toggle" />
+                <ui:Toggle name="AssistMode" label="Assist mode" class="settings-toggle" />
+                <ui:Slider name="HapticIntensity" label="Haptic intensity" low-value="0" high-value="1" value="1" class="settings-slider" />
+                <ui:Slider name="TextScale" label="Text size" low-value="1" high-value="2" value="1" class="settings-slider" />
+                <ui:DropdownField name="ColorBlind" label="Colour palette" class="settings-dropdown" />
+                <ui:Label name="SettingsHint" text="Changes save immediately." class="hud-caption settings-hint" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ActionBar" class="action-bar">
+                <ui:Button name="CloseSettings" text="CLOSE" class="hud-button settings-close" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>
