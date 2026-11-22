@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a9968a80d1cd5b4f9860ede39119591, type: 3}
+  m_Name: BlindDeliveryAudio
+  m_EditorClassIdentifier: BlindDelivery.Services::BlindDelivery.Services.Audio.AudioLibrary
+  entries:
+  - Key: ambient_downtown
+    Clip: {fileID: 8300000, guid: 78037b8e5ff31724ca93c8091086270d, type: 3}
+  - Key: ambient_industrial
+    Clip: {fileID: 8300000, guid: 020ef25be668b194d9c5efbc7986e4d8, type: 3}
+  - Key: ambient_machinery
+    Clip: {fileID: 8300000, guid: 75d6a887e9bbb8e458bea6c2731f9bd0, type: 3}
+  - Key: beacon_ping
+    Clip: {fileID: 8300000, guid: ede57c28d69ed0d46a4649c979c8d4fc, type: 3}
+  - Key: crate_delivered
+    Clip: {fileID: 8300000, guid: 7f1337d75cee2ce41a3e6d0c246cdab8, type: 3}
+  - Key: crate_drop
+    Clip: {fileID: 8300000, guid: 86499a586d61b8b43a8be6524e165b0f, type: 3}
+  - Key: crate_lost
+    Clip: {fileID: 8300000, guid: 438e3849abe1533449d82d4484b83d0c, type: 3}
+  - Key: crate_pickup
+    Clip: {fileID: 8300000, guid: 1ad624a8408e55c4595d29e9cbe6e837, type: 3}
+  - Key: edge_warning
+    Clip: {fileID: 8300000, guid: 60d634643e5635c4fa281d8457798549, type: 3}
+  - Key: footstep_gravel_fast_light
+    Clip: {fileID: 8300000, guid: 3a2475f853db94e4c8687a7cb69bc581, type: 3}
+  - Key: footstep_gravel_fast_loaded
+    Clip: {fileID: 8300000, guid: 4f2036480316dc2458b461e13e7aa4a7, type: 3}
+  - Key: footstep_gravel_normal_light
+    Clip: {fileID: 8300000, guid: 28844ef5131979c4799d6a4cbb32e2d4, type: 3}
+  - Key: footstep_gravel_normal_loaded
+    Clip: {fileID: 8300000, guid: 0e7558610d6524549b9293350870b816, type: 3}
+  - Key: footstep_gravel_slow_light
+    Clip: {fileID: 8300000, guid: 85e78f76f4a53d1498e987ddbbc047a3, type: 3}
+  - Key: footstep_gravel_slow_loaded
+    Clip: {fileID: 8300000, guid: 30b7ed85ba280524a94522c79e29e029, type: 3}
+  - Key: footstep_metal_fast_light
+    Clip: {fileID: 8300000, guid: ad60687e5892b0f4fa7192bf537375d5, type: 3}
+  - Key: footstep_metal_fast_loaded
+    Clip: {fileID: 8300000, guid: b7d64a2832b17404b988c7431ce28d62, type: 3}
+  - Key: footstep_metal_normal_light
+    Clip: {fileID: 8300000, guid: ca6393fa6e820194b84ecf2c239bd092, type: 3}
+  - Key: footstep_metal_normal_loaded
+    Clip: {fileID: 8300000, guid: 07925ebdc2fbe4f419ba9c9a3eb45538, type: 3}
+  - Key: footstep_metal_slow_light
+    Clip: {fileID: 8300000, guid: ab1265be9f469ac46ba8f3a5166c18a7, type: 3}
+  - Key: footstep_metal_slow_loaded
+    Clip: {fileID: 8300000, guid: a3a2a89cb0b9bf547bd9c3a3fdf1ea44, type: 3}
+  - Key: footstep_stone_fast_light
+    Clip: {fileID: 8300000, guid: d524f4d7c4caa1c4b8951bbe08f89ae4, type: 3}
+  - Key: footstep_stone_fast_loaded
+    Clip: {fileID: 8300000, guid: 9fcaf50d111ecb3428d67b6c5e2c716e, type: 3}
+  - Key: footstep_stone_normal_light
+    Clip: {fileID: 8300000, guid: 29f84f981ca3b7547b659693fa6982ba, type: 3}
+  - Key: footstep_stone_normal_loaded
+    Clip: {fileID: 8300000, guid: 0f92084c4ea21d442b1439302a695d00, type: 3}
+  - Key: footstep_stone_slow_light
+    Clip: {fileID: 8300000, guid: 9c74710c0af1b154bac6e56885f73d62, type: 3}
+  - Key: footstep_stone_slow_loaded
+    Clip: {fileID: 8300000, guid: e455fc407b880aa4d9cac5f19ccb1337, type: 3}
+  - Key: footstep_wood_fast_light
+    Clip: {fileID: 8300000, guid: b0ef25a09f7252f489ae0d5de0cda399, type: 3}
+  - Key: footstep_wood_fast_loaded
+    Clip: {fileID: 8300000, guid: 183ad6fa6766f884cae9694932499d19, type: 3}
+  - Key: footstep_wood_normal_light
+    Clip: {fileID: 8300000, guid: 614a6687f0f0f304caa9661cb2722b3e, type: 3}
+  - Key: footstep_wood_normal_loaded
+    Clip: {fileID: 8300000, guid: aa9534d151053cc4bb626f23e4c49bbc, type: 3}
+  - Key: footstep_wood_slow_light
+    Clip: {fileID: 8300000, guid: 4da9c5896a4f91b4698ec849bbdbd507, type: 3}
+  - Key: footstep_wood_slow_loaded
+    Clip: {fileID: 8300000, guid: 3992c7ae406f359418077ab08e4dd313, type: 3}
+  - Key: place_audiobeacon
+    Clip: {fileID: 8300000, guid: ddf75860087c6f64aba8c19786abee2f, type: 3}
+  - Key: place_bridge
+    Clip: {fileID: 8300000, guid: 382219c58a702424a93635d6a88bea27, type: 3}
+  - Key: place_bubblegum
+    Clip: {fileID: 8300000, guid: e3171ace0c0929e43bbbcd413cd5c298, type: 3}
+  - Key: place_cardbox
+    Clip: {fileID: 8300000, guid: bdb5d9df13cb6c14ba549ea8b22b1ba6, type: 3}
+  - Key: place_crate
+    Clip: {fileID: 8300000, guid: 456bc361172ce22409e42d6d402071ce, type: 3}
+  - Key: place_fallingobject
+    Clip: {fileID: 8300000, guid: 36f70a44c3a1d8c48a19a3d03a1172e3, type: 3}
+  - Key: place_jumppad
+    Clip: {fileID: 8300000, guid: 9f61fdc047442db4e9961d2eee0b255b, type: 3}
+  - Key: place_oil
+    Clip: {fileID: 8300000, guid: 77aec16b4ffb2324ba055daea4a26330, type: 3}
+  - Key: place_ramp
+    Clip: {fileID: 8300000, guid: 0424855ad85c6a441a5766abbfc34bb8, type: 3}
+  - Key: place_spikes
+    Clip: {fileID: 8300000, guid: 2b03f18cd78d78b4598a41aadea19936, type: 3}
+  - Key: place_windbreak
+    Clip: {fileID: 8300000, guid: 238bfa7a2a27e3b4ebf107181898c3f1, type: 3}

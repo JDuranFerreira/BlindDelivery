@@ -122,7 +122,7 @@ namespace BlindDelivery.Gameplay.Items
                         break;
 
                     case ItemType.AudioBeacon:
-                        if (latchedHazard.Add(id)) audio?.PlaySfx("beacon_ping", 1f);
+                        if (latchedHazard.Add(id)) audio?.PlaySfx(AudioCueKeys.BeaconPing, 1f);
                         break;
                 }
             }

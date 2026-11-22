@@ -580,6 +580,9 @@ PrefabInstance:
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1900757202469426164, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1653774513}
     - targetCorrespondingSourceObject: {fileID: 407386415502138392, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1364048589}
@@ -587,6 +590,11 @@ PrefabInstance:
 --- !u!1 &1364048586 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 407386415502138392, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+  m_PrefabInstance: {fileID: 1364048585}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1364048587 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1900757202469426164, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
   m_PrefabInstance: {fileID: 1364048585}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1364048588 stripped
@@ -620,12 +628,24 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3214195252251705561, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
   m_PrefabInstance: {fileID: 1364048585}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 1364048587}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8acf6858603ad864693a66c250a291a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.Level
+--- !u!114 &1653774513
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1364048587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e74f290612b1c4dac5a322a57b2cb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Audio.AudioCueBridge
 --- !u!1 &1691957859
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,10 +870,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.06875
-    y: 0.045945946
-    width: 0.8625
-    height: 0.9081081
+    x: 0.1765625
+    y: -0.43333337
+    width: 0.646875
+    height: 1.8666668
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60

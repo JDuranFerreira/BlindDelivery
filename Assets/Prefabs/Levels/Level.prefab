@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 317927437418988536}
   - component: {fileID: 1763311948108881316}
+  - component: {fileID: 5343481870157781010}
   m_Layer: 0
   m_Name: Level
   m_TagString: Untagged
@@ -50,6 +51,19 @@ MonoBehaviour:
   startPoint: {fileID: 902850716754521016}
   endPoint: {fileID: 9157385646573796370}
   deliverymanPrefab: {fileID: 3917404221807162218, guid: 9cd192fff2cc25542b1893c8a9a0e612, type: 3}
+  data: {fileID: 0}
+--- !u!114 &5343481870157781010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1634159544803080236}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e74f290612b1c4dac5a322a57b2cb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Audio.AudioCueBridge
 --- !u!1 &2274367407159363410
 GameObject:
   m_ObjectHideFlags: 0

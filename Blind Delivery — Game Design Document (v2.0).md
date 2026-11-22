@@ -2,7 +2,7 @@
 
 *Lemmings-style indirect control. A blindfolded courier carries up to 5 crates from point A to point B.*
 
-> **Implementation update (Phase 8):** this document records what is actually built. The playable slice, fixed-step simulation, placement system, haptic patterns, accessibility settings and shop are in code; bespoke level layouts, the full audio layer set, real SDK providers and leaderboard integration are still planned. Items marked *planned* are design intent, not shipped behaviour.
+> **Implementation update (Phase 8 + audio pass):** this document records what is actually built. The playable slice, fixed-step simulation, placement system, haptic patterns, accessibility settings, shop and a synthesised placeholder audio layer are in code; bespoke level layouts, final authored sound design, real SDK providers and leaderboard integration are still planned. Items marked *planned* are design intent, not shipped behaviour.
 
 ## 1. Core Concept
 
@@ -265,8 +265,11 @@ belongs in the top HUD: one-handed reach is a requirement, not a preference.
 rises with proximity) and the haptic vocabulary below is authored as engine-free pattern data in
 `HapticPatterns`. Playback is currently a timed sequence through `Handheld.Vibrate` with intensity
 scaling and cue supersession; native per-motor amplitudes (iOS Taptic / Android VibrationEffect)
-are planned. Footsteps, the rising edge tone, the beacon ping clip and district ambience are not
-implemented yet. Haptic-only mode silences both audio buses and the hum while keeping haptics.
+are planned. Footsteps (4 surfaces × 3 speeds × 2 weights), the rising edge tone, beacon ping, crate
+events, per-item placement thocks and three district ambience loops are now present as deterministic
+synthesised placeholder clips in `Assets/Audio`, keyed by `AudioCueKeys` and played by `AudioCueBridge`.
+They are stand-ins for authored sound design, not final audio. Haptic-only mode silences both audio
+buses and the hum while keeping haptics.
 
 **Haptic patterns (target backend: iOS Taptic / Android VibrationEffect):**
 

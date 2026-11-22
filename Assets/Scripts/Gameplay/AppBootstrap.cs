@@ -177,7 +177,11 @@ namespace BlindDelivery.Gameplay
             registry.Register(new BlindDelivery.Services.Upgrades.UpgradeService(Services.Get<BlindDelivery.Core.Save.ISaveService>()));
 
             AudioHost audio = gameObject.AddComponent<AudioHost>();
-            audio.Library = audioLibrary;
+            // Play can start from any scene; the code-created bootstrap then has no serialized
+            // library. Resources keeps the authored cue set available on that path too.
+            audio.Library = audioLibrary != null
+                ? audioLibrary
+                : Resources.Load<AudioLibrary>("Audio/BlindDeliveryAudio");
             audio.Construct(Bus, Services.Get<ISettingsService>());
             registry.Register(audio);
 

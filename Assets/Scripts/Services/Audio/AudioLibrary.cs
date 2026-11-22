@@ -42,6 +42,9 @@ namespace BlindDelivery.Services.Audio
             return false;
         }
 
+        /// <summary>Drops every entry so a rebuild reflects the current WAV folder exactly.</summary>
+        public void Clear() => entries.Clear();
+
         /// <summary>Registers one entry, replacing an existing key. Editor tooling and tests use it.</summary>
         public void Add(string key, AudioClip clip)
         {
