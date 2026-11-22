@@ -36,24 +36,28 @@ namespace BlindDelivery.Editor
             int failures = 0;
             try
             {
+                // Prefabs are the runtime source of truth; the host scene supplies the shared
+                // systems (runner, placement controller, balance) that used to live in every level.
+                EditorSceneManager.OpenScene("Assets/Scenes/Gameplay.unity", OpenSceneMode.Single);
                 foreach (string guid in guids)
                 {
                     string dataPath = AssetDatabase.GUIDToAssetPath(guid);
                     var data = AssetDatabase.LoadAssetAtPath<LevelData>(dataPath);
                     if (data == null) continue;
                     LevelConfig config = data.ToLevelConfig();
-                    string scenePath = LevelValidator.ScenesFolder + "/" + config.Id + ".unity";
 
-                    if (!System.IO.File.Exists(scenePath))
+                    string prefabPath = "Assets/Resources/" + LevelHost.LevelsResourceFolder + config.Id + ".prefab";
+                    GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+                    if (prefab == null)
                     {
-                        Debug.LogError("[Solvability] " + dataPath + " - missing scene " + scenePath);
+                        Debug.LogError("[Solvability] " + dataPath + " - missing " + prefabPath);
                         failures++;
                         continue;
                     }
 
                     try
                     {
-                        SolvabilityResult result = RunOne(scenePath, data, config);
+                        SolvabilityResult result = RunOne(prefab, data, config);
                         if (result.Solvable)
                         {
                             Debug.Log("[Solvability] " + config.Id + " - reached B with " +
@@ -96,69 +100,91 @@ namespace BlindDelivery.Editor
             Debug.Log("[Solvability] All " + guids.Length + " level(s) solvable.");
         }
 
-        static SolvabilityResult RunOne(string scenePath, LevelData data, LevelConfig config)
+        static SolvabilityResult RunOne(GameObject prefab, LevelData data, LevelConfig config)
         {
-            EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
-            // EditMode never raises OnDisable, so bodies from a previous validated scene can
-            // survive in the default world. Start from a clean solver for each level.
+            // EditMode never raises OnDisable, so bodies from a previous run can survive.
             var world = Unity.U2D.Physics.PhysicsWorld.defaultWorld;
             world.Reset();
-            Level level = UnityEngine.Object.FindFirstObjectByType<Level>();
-            if (level == null) return SolvabilityResult.Fail("no Level component in the scene");
+            UnityEngine.Object.FindAnyObjectByType<ItemPlacementController>()?.ResetForValidation();
+            UnityEngine.Object.FindAnyObjectByType<ItemInteractionSystem>()?.ResetForValidation();
 
-            if (level.Deliveryman == null && level.SpawnDeliveryman() == null)
+            GameObject instance = null;
+            System.Action deliveredHandler = null;
+            System.Action failedHandler = null;
+            try
             {
-                return SolvabilityResult.Fail("the deliveryman could not be spawned");
-            }
+                instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, SceneManager.GetActiveScene());
+                Level level = instance.GetComponent<Level>();
+                if (level == null) return SolvabilityResult.Fail("prefab has no Level component");
 
-            EnsureBodies();
-
-            ItemPlacementController items = UnityEngine.Object.FindFirstObjectByType<ItemPlacementController>();
-            if (items == null || !items.InitializeForValidation())
-            {
-                return SolvabilityResult.Fail("item controller could not initialize");
-            }
-
-            for (int i = 0; i < data.ReferenceSolution.Count; i++)
-            {
-                LevelData.ReferencePlacement placement = data.ReferenceSolution[i];
-                Vector3 position = new Vector3(placement.Position.x, placement.Position.y, 0f);
-                if (items.PlaceForValidation(placement.Type, position) == null)
+                if (level.Deliveryman == null && level.SpawnDeliveryman() == null)
                 {
-                    return SolvabilityResult.Fail("reference placement " + (i + 1) + " (" +
-                                                  placement.Type + ") is not a granted tool");
+                    return SolvabilityResult.Fail("the deliveryman could not be spawned");
                 }
+
+                EnsureBodies();
+
+                ItemPlacementController items = UnityEngine.Object.FindFirstObjectByType<ItemPlacementController>();
+                if (items == null || !items.InitializeForValidation())
+                {
+                    return SolvabilityResult.Fail("item controller could not initialize");
+                }
+
+                for (int i = 0; i < data.ReferenceSolution.Count; i++)
+                {
+                    LevelData.ReferencePlacement placement = data.ReferenceSolution[i];
+                    Vector3 position = new Vector3(placement.Position.x, placement.Position.y, 0f);
+                    if (items.PlaceForValidation(placement.Type, position) == null)
+                    {
+                        return SolvabilityResult.Fail("reference placement " + (i + 1) + " (" +
+                                                      placement.Type + ") is not a granted tool");
+                    }
+                }
+
+                EnsureBodies(); // reference items instantiated in EditMode have no body yet
+
+                SimulationRunner runner = UnityEngine.Object.FindFirstObjectByType<SimulationRunner>();
+                if (runner == null || !runner.InitializeForValidation())
+                {
+                    return SolvabilityResult.Fail("simulation runner could not initialize");
+                }
+
+                bool delivered = false;
+                bool failed = false;
+                deliveredHandler = () => delivered = true;
+                failedHandler = () => failed = true;
+                runner.RunDelivered += deliveredHandler;
+                runner.RunFailed += failedHandler;
+
+                int steps = 0;
+                for (; steps < MaxSteps && !delivered && !failed; steps++)
+                {
+                    runner.StepForValidation(StepSeconds);
+                }
+
+                if (!delivered) return SolvabilityResult.Fail("deliveryman did not reach B (steps=" + steps + ")");
+
+                int crates = runner.Crates != null ? runner.Crates.Count : 0;
+                if (crates < config.CrateTarget)
+                {
+                    return SolvabilityResult.Fail("reached B with only " + crates + " of " +
+                                                  config.CrateTarget + " crates");
+                }
+
+                return SolvabilityResult.Ok(crates, steps);
             }
-
-            EnsureBodies(); // reference items instantiated in EditMode have no body yet
-
-            SimulationRunner runner = UnityEngine.Object.FindFirstObjectByType<SimulationRunner>();
-            if (runner == null || !runner.InitializeForValidation())
+            finally
             {
-                return SolvabilityResult.Fail("simulation runner could not initialize");
+                SimulationRunner activeRunner = UnityEngine.Object.FindAnyObjectByType<SimulationRunner>();
+                if (activeRunner != null)
+                {
+                    if (deliveredHandler != null) activeRunner.RunDelivered -= deliveredHandler;
+                    if (failedHandler != null) activeRunner.RunFailed -= failedHandler;
+                }
+
+                ReleaseBodies();
+                if (instance != null) UnityEngine.Object.DestroyImmediate(instance);
             }
-
-            bool delivered = false;
-            bool failed = false;
-            runner.RunDelivered += () => delivered = true;
-            runner.RunFailed += () => failed = true;
-
-            int steps = 0;
-            for (; steps < MaxSteps && !delivered && !failed; steps++)
-            {
-                runner.StepForValidation(StepSeconds);
-            }
-
-            if (!delivered) return SolvabilityResult.Fail("deliveryman did not reach B (steps=" + steps + ")");
-
-            int crates = runner.Crates != null ? runner.Crates.Count : 0;
-            if (crates < config.CrateTarget)
-            {
-                return SolvabilityResult.Fail("reached B with only " + crates + " of " +
-                                              config.CrateTarget + " crates");
-            }
-
-            return SolvabilityResult.Ok(crates, steps);
         }
 
         static void EnsureBodies()

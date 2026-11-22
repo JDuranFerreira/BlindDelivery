@@ -34,6 +34,16 @@ namespace BlindDelivery.Gameplay.Items
         readonly HashSet<int> latchedHazard = new HashSet<int>();
         readonly HashSet<int> latchedWind = new HashSet<int>();
 
+        /// <summary>Clears per-run latches when a host swaps levels without reloading the scene.</summary>
+        public void ResetForValidation()
+        {
+            latchedSpeed.Clear();
+            latchedHazard.Clear();
+            latchedWind.Clear();
+            latchedPadId = -1;
+            springCooldown = 0f;
+        }
+
         public void Initialize(GameBalance data, SimulationRunner simulationRunner)
         {
             balance = data;

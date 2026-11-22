@@ -191,12 +191,26 @@ Each world must award enough stars to unlock the upgrades players need next.
 the result screen's **NEXT** button advancing along the route. The original five tutorial layouts were
 copies of the reference level; tool sets and per-level point pools/prep/speed values were the authored part.
 
+**What `WorldData` is for:** it is the designer-authored table of contents for a world — an ordered
+list of level ids, the star total that gates the world, the mechanic it introduces and a background
+sprite. It is not a level, a save file, or a layout: layouts live in level prefabs under `Resources/Levels` (the
+authoring is done directly on the level prefab in `Resources/Levels`; scoring lives in Core, and best results
+live in the save service. Runtime reads the world assets (`Resources/Worlds`) to decide which level
+**NEXT** leads to and which background to draw, and the validator rejects worlds that reference
+unknown or double-claimed levels. Adding a world or swapping its art is an Inspector edit, not a
+code change.
+
 Phase 9 adds `WorldData` assets (Tutorial, Downtown, Industrial) with ordered level ids and star gates,
 three further levels (`Downtown01`, `Downtown02`, `Industrial01`) with distinct layouts, and a stored
 reference solution on every LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
 through the real SimulationRunner headlessly; the build gate and CI run both validators. The level
-authoring window clones the playable Level01 scene and draws A/B plus the safe-fall limit in the Scene
-view. Final hand-authored layouts for the full 50-level roster remain designer work.
+authoring window clones the template level prefab into `Resources/Levels` and opens the Editor host
+scene with that level selected, and draws A/B plus the safe-fall limit in the Scene view. Final hand-authored layouts for the full 50-level roster remain designer work.
+
+Runtime now uses two host scenes: `Gameplay` (the boot target) loads level prefabs from
+`Resources/Levels` by id, and `Editor` is the same host with a configurable start level for authoring
+and Play Mode testing. The result screen is opaque and full-screen and stays up until the old level
+is unloaded and the next one instantiated.
 
 ### Leaderboard (planned)
 
@@ -239,11 +253,11 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 | Place item | Tap a valid spot on the map |
 | Move placed item | Press and hold it, then drag to a new spot |
 | Cancel placement | Long-press the ghost, or tap outside the map |
-| Settings / Shop | **A11Y** and **SHOP** buttons in the bottom action bar |
+| Settings / Shop | **SETTINGS** in the Main Menu; **SHOP** in the bottom action bar |
 
 **Toolbar (bottom):** shows the level's tools with icon and a cooldown ring under each placed item. Locked objects are greyed out, and tapping one opens the upgrade screen.
 
-**Implementation note:** every actionable button (toolbar tools, A11Y, SHOP, CLOSE, REPLAY, NEXT)
+**Implementation note:** every actionable button (toolbar tools, SHOP, CLOSE, REPLAY, NEXT)
 lives in one bottom action bar pinned near the bottom of the portrait screen. Verified in the live
 Editor at ~95% of document height for primary buttons and ~86% for tool buttons. No action control
 belongs in the top HUD: one-handed reach is a requirement, not a preference.
@@ -304,7 +318,7 @@ buses and the hum while keeping haptics.
 | Assist mode | Optional slow-motion or pause-and-place for item placement |
 
 **Implementation status:** haptic-only, high contrast, assist mode, text scaling (100–200%) and the
-three colour-blind palettes are persisted settings with an in-game **A11Y** screen. A presenter
+three colour-blind palettes are persisted settings with a **SETTINGS** screen reached from the Main Menu. A presenter
 applies high-contrast/palette/assist styling and scales labels; the palettes currently change panel
 colours only, and assist mode has no slow-motion behaviour yet. Screen reader, audio description
 and reduced motion remain planned.

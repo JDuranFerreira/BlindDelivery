@@ -1,6 +1,7 @@
 using BlindDelivery.Core.Scenes;
 using BlindDelivery.Core.Scoring;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Gameplay.Levels;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -58,15 +59,17 @@ namespace BlindDelivery.Gameplay.UI
 
         void LoadNext()
         {
+            // Keep the result screen up: it is the full-screen cover while the old level is
+            // destroyed and the next one instantiated. LevelHost dismisses it when ready.
+            if (LevelHost.Instance != null)
+            {
+                _ = LevelHost.Instance.ShowNextAsync();
+                return;
+            }
+
             string next = state != null ? state.NextLevelId : null;
             if (string.IsNullOrEmpty(next)) return;
 
-            // Dismiss first: an async scene load leaves the overlay up and the tap looks ignored.
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-            {
-                _ = ui.BackAsync();
-            }
             if (AppBootstrap.Instance != null &&
                 AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
             {

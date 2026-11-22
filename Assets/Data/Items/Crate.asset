@@ -14,6 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Items.ItemDefinitionAsset
   type: 7
   usage: 0
-  prefab: {fileID: 3927322548659204947, guid: 784fb0a4486c9ee4095f613d151a6608, type: 3}
+  prefab: {fileID: 1609243215202979905, guid: b1ecc34f9b63c324e966c1ee0544554a, type: 3}
   moveCost: 2
   cooldownSeconds: 0.5

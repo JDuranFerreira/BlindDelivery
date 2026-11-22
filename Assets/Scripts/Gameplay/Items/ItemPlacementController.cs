@@ -86,16 +86,16 @@ namespace BlindDelivery.Gameplay.Items
             if (balance == null) balance = FindAnyObjectByType<GameBalanceAsset>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
             data = balance != null ? balance.ToGameBalance() : new GameBalance();
-            levelConfig = levelData != null ? levelData.ToLevelConfig() : null;
-            if (levelConfig == null)
-            {
-                if (level == null) level = FindAnyObjectByType<Level>();
-                if (level != null && level.Data != null) levelConfig = level.Data.ToLevelConfig();
-            }
+            if (level == null) level = FindAnyObjectByType<Level>();
+            // The loaded level wins: the serialized levelData is only a legacy fallback.
+            levelConfig = level != null && level.Data != null
+                ? level.Data.ToLevelConfig()
+                : (levelData != null ? levelData.ToLevelConfig() : null);
+            LevelData source = level != null && level.Data != null ? level.Data : levelData;
 
             budget = new ItemBudget(levelConfig != null ? levelConfig.StartingPoints : startingPoints);
-            factory = levelData != null && levelData.Tools.Count > 0
-                ? CreateFactory(levelData)
+            factory = source != null && source.Tools.Count > 0
+                ? CreateFactory(source)
                 : new ItemFactory(new[]
                 {
                     new ItemFactoryEntry(ItemType.JumpPad, jumppadPrefab),
@@ -117,6 +117,23 @@ namespace BlindDelivery.Gameplay.Items
 
             RegisterSceneItems();
             return budget != null;
+        }
+
+        /// <summary>Clears placed items between headless runs in the same host scene.</summary>
+        public void ResetForValidation()
+        {
+            for (int i = 0; i < placedItems.Count; i++)
+            {
+                GuidanceItem item = placedItems[i];
+                if (item != null && !item.StartsInLevel) UnityEngine.Object.DestroyImmediate(item.gameObject);
+            }
+
+            placedItems.Clear();
+            if (ghost != null) UnityEngine.Object.DestroyImmediate(ghost.gameObject);
+            ghost = null;
+            dragged = null;
+            SelectedType = null;
+            geometry?.Rebuild();
         }
 
         /// <summary>Places a reference-solution item with no pointer or input service (validator only).</summary>

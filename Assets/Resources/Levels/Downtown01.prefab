@@ -1,0 +1,118 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &7706038584595617117
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1900757202469426164, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_Name
+      value: Downtown01
+      objectReference: {fileID: 0}
+    - target: {fileID: 3214195252251705561, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: data
+      value: 
+      objectReference: {fileID: 11400000, guid: 35a9ebf382af5bb46b12abb5f251ee60, type: 2}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4844660071321544459, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects:
+    - {fileID: 7653098575486743177, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1900757202469426164, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2692529337749161695}
+    - targetCorrespondingSourceObject: {fileID: 407386415502138392, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5328357970806448320}
+  m_SourcePrefab: {fileID: 100100000, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+--- !u!114 &3695235343689523454 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6465275380173616547, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+  m_PrefabInstance: {fileID: 7706038584595617117}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8022611378224597317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5d100683b1b1ae64c9ff30c464190501, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Movement.SimulationRunner
+--- !u!1 &8022611378224597317 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 407386415502138392, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+  m_PrefabInstance: {fileID: 7706038584595617117}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5328357970806448320
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8022611378224597317}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b46562c8a4b8a74389c56138c56fb2c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.LevelFlowController
+  runner: {fileID: 3695235343689523454}
+  items: {fileID: 0}
+  resultScreenId: Result
+--- !u!1 &8111407174173984425 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1900757202469426164, guid: 1346ff5df46d47a468c8665d2a140c9c, type: 3}
+  m_PrefabInstance: {fileID: 7706038584595617117}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2692529337749161695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8111407174173984425}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a5e74f290612b1c4dac5a322a57b2cb0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Audio.AudioCueBridge

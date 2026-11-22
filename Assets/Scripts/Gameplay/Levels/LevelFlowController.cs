@@ -24,13 +24,18 @@ namespace BlindDelivery.Gameplay.Levels
         [SerializeField] ItemPlacementController items;
         [SerializeField] string resultScreenId = "Result";
 
+        Level level;
+
         const string ResultsKey = "level_results";
 
         public bool HasResult { get; private set; }
 
-        public string LevelId => SceneManager.GetActiveScene().name;
+        /// <summary>Level identity comes from authored data, not the host scene name.</summary>
+        public string LevelId => level != null && level.Data != null
+            ? level.Data.Id
+            : SceneManager.GetActiveScene().name;
 
-        public string NextLevelId => TutorialRoute.Next(LevelId);
+        public string NextLevelId => WorldRoute.Next(LevelId);
 
         public StarResult Result { get; private set; }
 
@@ -44,6 +49,7 @@ namespace BlindDelivery.Gameplay.Levels
         {
             if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             if (items == null) items = FindAnyObjectByType<ItemPlacementController>();
+            if (level == null) level = FindAnyObjectByType<Level>();
             if (runner == null) return;
 
             runner.RunDelivered += OnRunDelivered;
@@ -115,16 +121,14 @@ namespace BlindDelivery.Gameplay.Levels
 
         public void Replay()
         {
-            string scene = SceneManager.GetActiveScene().name;
-
-            // Dismiss the result immediately: the scene load is async, and leaving the overlay up
-            // makes the click look ignored even though the reload has already started.
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            // The result screen stays up while LevelHost swaps the instance, then dismisses it.
+            if (LevelHost.Instance != null)
             {
-                _ = ui.BackAsync();
+                _ = LevelHost.Instance.ReloadAsync();
+                return;
             }
 
+            string scene = SceneManager.GetActiveScene().name;
             if (AppBootstrap.Instance != null &&
                 AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
             {

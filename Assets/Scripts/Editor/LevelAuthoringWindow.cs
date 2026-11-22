@@ -18,13 +18,19 @@ namespace BlindDelivery.Editor
     /// </summary>
     public sealed class LevelAuthoringWindow : EditorWindow
     {
-        const string TemplateScene = "Assets/Scenes/Level01.unity";
         const string LevelsFolder = "Assets/Data/Levels";
-        const string ScenesFolder = "Assets/Scenes";
+        const string TemplateLevelsFolder = "Assets/Resources/Levels/";
+        const string EditorScene = "Assets/Scenes/Editor.unity";
 
         string levelName = "Level02";
         LevelData template = null;
         static bool showGuides = true;
+
+        [MenuItem("BlindDelivery/Level Authoring/Open Editor Scene")]
+        public static void OpenEditorScene()
+        {
+            EditorSceneManager.OpenScene("Assets/Scenes/Editor.unity", OpenSceneMode.Single);
+        }
 
         [MenuItem("BlindDelivery/Level Authoring/Create Level...")]
         public static void Open()
@@ -75,9 +81,9 @@ namespace BlindDelivery.Editor
         {
             EditorGUILayout.LabelField("New level from template", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Creates Assets/Data/Levels/<Name>.asset and Assets/Scenes/<Name>.unity by cloning " +
-                "the playable Level01 scene, copies the template's tools and tuning, and enables the " +
-                "scene in Build Settings. Then use PlatformBuilder to author the layout.",
+                "Creates Assets/Data/Levels/<Name>.asset and a runtime prefab in Resources/Levels by " +
+                "cloning the template level, then opens the Editor scene ready to play the new level. " +
+                "Edit the prefab directly — Gameplay loads prefabs, not scenes.",
                 MessageType.Info);
 
             levelName = EditorGUILayout.TextField("Level name", levelName);
@@ -117,7 +123,9 @@ namespace BlindDelivery.Editor
         }
 
         /// <summary>
-        /// Headless-friendly creation entry point. Returns the new scene path.
+        /// Creates only the two runtime assets: LevelData plus the level prefab the Gameplay host
+        /// loads. No authoring scene is created — scenes are hosts, not level content.
+        /// Returns the new prefab path.
         /// </summary>
         public static string CreateLevel(string requestedName, LevelData source, bool openScene)
         {
@@ -129,16 +137,16 @@ namespace BlindDelivery.Editor
                 throw new System.ArgumentException("Level name must start with a letter and use letters, digits or underscores.", nameof(requestedName));
             }
 
-            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TemplateScene) == null)
+            string templatePrefab = TemplateLevelsFolder + source.Id + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>(templatePrefab) == null)
             {
-                throw new System.InvalidOperationException("Template scene " + TemplateScene + " is missing.");
+                throw new System.InvalidOperationException("Template level prefab " + templatePrefab + " is missing.");
             }
 
             EnsureFolder(LevelsFolder);
-            EnsureFolder(ScenesFolder);
 
             string dataPath = AssetDatabase.GenerateUniqueAssetPath(LevelsFolder + "/" + name + ".asset");
-            string scenePath = AssetDatabase.GenerateUniqueAssetPath(ScenesFolder + "/" + name + ".unity");
+            string prefabPath = AssetDatabase.GenerateUniqueAssetPath(TemplateLevelsFolder + name + ".prefab");
 
             LevelData data = Object.Instantiate(source);
             data.name = name;
@@ -147,37 +155,42 @@ namespace BlindDelivery.Editor
             dataSerialized.ApplyModifiedProperties();
             AssetDatabase.CreateAsset(data, dataPath);
 
-            // Clone the playable template scene, not the bare Level prefab: the scene carries the
-            // runner, placement controller, sensors and balance asset that make a level playable.
-            string previous = SceneManager.GetActiveScene().path;
-            EditorSceneManager.OpenScene(TemplateScene, OpenSceneMode.Single);
-            Level level = Object.FindAnyObjectByType<Level>();
-            if (level == null)
+            if (!AssetDatabase.CopyAsset(templatePrefab, prefabPath))
             {
-                throw new System.InvalidOperationException("No Level component in " + TemplateScene + ".");
+                throw new System.InvalidOperationException("Could not clone " + templatePrefab + ".");
             }
 
-            level.gameObject.name = name;
+            GameObject contents = PrefabUtility.LoadPrefabContents(prefabPath);
+            Level level = contents.GetComponent<Level>();
+            if (level == null)
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+                throw new System.InvalidOperationException("Cloned prefab has no Level component.");
+            }
+
             var levelSerialized = new SerializedObject(level);
             levelSerialized.FindProperty("data").objectReferenceValue = data;
             levelSerialized.ApplyModifiedProperties();
-            if (!EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), scenePath))
-            {
-                throw new System.InvalidOperationException("Could not save " + scenePath + ".");
-            }
-
+            PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
+            PrefabUtility.UnloadPrefabContents(contents);
             AssetDatabase.SaveAssets();
 
-            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            scenes.Add(new EditorBuildSettingsScene(scenePath, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
-
-            if (!openScene && !string.IsNullOrEmpty(previous))
+            if (openScene)
             {
-                EditorSceneManager.OpenScene(previous, OpenSceneMode.Single);
+                EditorSceneManager.OpenScene(EditorScene, OpenSceneMode.Single);
+                LevelHost host = Object.FindAnyObjectByType<LevelHost>();
+                if (host != null)
+                {
+                    var hostSerialized = new SerializedObject(host);
+                    hostSerialized.FindProperty("startLevelId").stringValue = name;
+                    hostSerialized.ApplyModifiedProperties();
+                    var scene = SceneManager.GetActiveScene();
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    EditorSceneManager.SaveScene(scene);
+                }
             }
 
-            return scenePath;
+            return prefabPath;
         }
 
         static void EnsureFolder(string path)

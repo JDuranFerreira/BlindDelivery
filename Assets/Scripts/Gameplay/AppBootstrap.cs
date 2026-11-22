@@ -36,8 +36,8 @@ namespace BlindDelivery.Gameplay
     [DefaultExecutionOrder(-1000)]
     public sealed class AppBootstrap : MonoBehaviour
     {
-        /// <summary>First real scene loaded once boot succeeds. Level01 is the local test scene.</summary>
-        public const string DefaultFirstScene = "Tutorial01";
+        /// <summary>First real scene loaded once boot succeeds: the host that loads level prefabs.</summary>
+        public const string DefaultFirstScene = "Gameplay";
 
         [SerializeField] string firstSceneName = DefaultFirstScene;
 
@@ -125,7 +125,12 @@ namespace BlindDelivery.Gameplay
             }
 
             ISceneLoader scenes = Services.Get<ISceneLoader>();
-            await scenes.LoadAsync(firstSceneName, token);
+            // Pressing Play from the Main Menu scene stays there; the menu's Play button loads the
+            // Gameplay host. Normal builds still start at firstSceneName.
+            string scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name == "MainMenu"
+                ? "MainMenu"
+                : firstSceneName;
+            await scenes.LoadAsync(scene, token);
             return Result;
         }
 

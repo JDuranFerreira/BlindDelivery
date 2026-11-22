@@ -143,6 +143,37 @@ namespace BlindDelivery.Services.UI
             return true;
         }
 
+        /// <summary>Forces the top screen closed even when it is the only entry (GDD replay/NEXT).</summary>
+        public async Task<bool> CloseTopAsync(CancellationToken token = default)
+        {
+            IScreenView top = screens.Current;
+            if (top == null) return false;
+
+            screens.Clear();
+            await top.HideAsync(token).ConfigureAwait(true);
+            return true;
+        }
+
+        /// <summary>
+        /// Hides every registered screen except the root, then leaves only that root on the stack.
+        /// Used when a host swaps levels: overlays left open by the previous run must not survive.
+        /// </summary>
+        public async Task ResetToRootAsync(string rootId, CancellationToken token = default)
+        {
+            foreach (IScreenView view in screensById.Values)
+            {
+                if (!string.IsNullOrEmpty(rootId) && view.ScreenId == rootId) continue;
+                await view.HideAsync(token).ConfigureAwait(true);
+            }
+
+            screens.Clear();
+            if (string.IsNullOrEmpty(rootId) ||
+                !screensById.TryGetValue(rootId, out IScreenView root)) return;
+
+            screens.Push(root);
+            await root.ShowAsync(token).ConfigureAwait(true);
+        }
+
         /// <summary>Queues a popup. Duplicates of the active or a queued id are dropped to one.</summary>
         public void EnqueuePopup(PopupRequest request) => popups.Enqueue(request);
 

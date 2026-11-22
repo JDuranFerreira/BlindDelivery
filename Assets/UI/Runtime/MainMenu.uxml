@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="MainMenuRoot" class="mainmenu-root">
+        <ui:VisualElement name="SafeArea" class="safe-area mainmenu-safe-area">
+            <ui:Label name="Title" text="BLIND DELIVERY" class="mainmenu-title hud-title" />
+            <ui:Label name="Subtitle" text="Deliver the crates. Listen for the edge." class="mainmenu-subtitle hud-caption" />
+            <ui:VisualElement name="ActionBar" class="action-bar">
+                <ui:Button name="PlayButton" text="PLAY" class="hud-button mainmenu-button" />
+                <ui:Button name="SettingsButton" text="SETTINGS" class="hud-button mainmenu-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

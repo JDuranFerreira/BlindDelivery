@@ -71,8 +71,6 @@ namespace BlindDelivery.Gameplay.UI
                 toolbar.RegisterCallback<PointerLeaveEvent>(_ => pointerOverToolbar = false);
             }
 
-            Button settingsButton = Find<Button>("SettingsButton");
-            if (settingsButton != null) settingsButton.clicked += OpenSettings;
             Button shopButton = Find<Button>("ShopButton");
             if (shopButton != null) shopButton.clicked += OpenShop;
         }
@@ -84,16 +82,6 @@ namespace BlindDelivery.Gameplay.UI
                 AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
             {
                 _ = ui.PushAsync("Shop");
-            }
-        }
-
-        void OpenSettings()
-        {
-            lastUiClick = Time.unscaledTime;
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-            {
-                _ = ui.PushAsync("Settings");
             }
         }
 

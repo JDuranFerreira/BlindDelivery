@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.IO;
 using BlindDelivery.Core.Levels;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Levels;
@@ -19,7 +18,6 @@ namespace BlindDelivery.Editor
     public static class LevelValidator
     {
         public const string LevelsFolder = "Assets/Data/Levels";
-        public const string ScenesFolder = "Assets/Scenes";
 
         [MenuItem("BlindDelivery/Validate/All Levels")]
         public static void ValidateAllLevels()
@@ -57,7 +55,7 @@ namespace BlindDelivery.Editor
                 if (!string.IsNullOrWhiteSpace(levelId)) knownLevels.Add(levelId);
             }
 
-            string[] worldGuids = AssetDatabase.FindAssets("t:WorldData", new[] { "Assets/Data/Worlds" });
+            string[] worldGuids = AssetDatabase.FindAssets("t:WorldData", new[] { "Assets/Resources/Worlds" });
             var claimed = new HashSet<string>();
             foreach (string guid in worldGuids)
             {
@@ -69,6 +67,12 @@ namespace BlindDelivery.Editor
                     errors++;
                     Debug.LogError("[LevelValidator] " + path + " - WorldData has no id.");
                     continue;
+                }
+
+                if (world.BackgroundSprite == null)
+                {
+                    warnings++;
+                    Debug.LogWarning("[LevelValidator] " + path + " - no background sprite; level prefab default will be used.");
                 }
 
                 foreach (string levelId in config.LevelIds)
@@ -108,7 +112,7 @@ namespace BlindDelivery.Editor
             var issues = new List<LevelIssue>(LevelValidation.Validate(config));
             if (data == null) return issues;
 
-            string assetPath = AssetDatabase.GetAssetPath(data);
+
             for (int i = 0; i < data.Tools.Count; i++)
             {
                 ItemDefinitionAsset tool = data.Tools[i];
@@ -138,35 +142,11 @@ namespace BlindDelivery.Editor
 
             if (config == null || string.IsNullOrWhiteSpace(config.Id)) return issues;
 
-            string scenePath = ScenesFolder + "/" + config.Id + ".unity";
-            if (!File.Exists(scenePath))
+            string prefabPath = LevelHost.LevelsResourceFolder + config.Id + ".prefab";
+            if (AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/" + prefabPath) == null)
             {
-                issues.Add(new LevelIssue(LevelIssueSeverity.Error, "Scene.Missing",
-                    "No scene at " + scenePath + "; this level cannot be played."));
-                return issues;
-            }
-
-            bool enabled = false;
-            foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-            {
-                if (scene.enabled && scene.path == scenePath)
-                {
-                    enabled = true;
-                    break;
-                }
-            }
-
-            if (!enabled)
-            {
-                issues.Add(new LevelIssue(LevelIssueSeverity.Error, "Scene.Build",
-                    scenePath + " is not enabled in Build Settings."));
-            }
-
-            string guid = AssetDatabase.AssetPathToGUID(assetPath);
-            if (!string.IsNullOrEmpty(guid) && !File.ReadAllText(scenePath).Contains(guid))
-            {
-                issues.Add(new LevelIssue(LevelIssueSeverity.Warning, "Scene.Data",
-                    scenePath + " does not reference this LevelData; the scene may use code defaults."));
+                issues.Add(new LevelIssue(LevelIssueSeverity.Error, "Level.Prefab",
+                    "No Resources/" + prefabPath + "; Gameplay and Editor scenes cannot load this level."));
             }
 
             return issues;

@@ -34,6 +34,8 @@ namespace BlindDelivery.Gameplay.Levels
         [SerializeField] ItemDefinitionAsset[] fixtures = Array.Empty<ItemDefinitionAsset>();
         [SerializeField] ReferencePlacement[] referenceSolution = Array.Empty<ReferencePlacement>();
 
+        public string Id => id;
+
         public IReadOnlyList<ItemDefinitionAsset> Tools => tools;
 
         /// <summary>Placements the headless validator applies to prove this level can be finished.</summary>

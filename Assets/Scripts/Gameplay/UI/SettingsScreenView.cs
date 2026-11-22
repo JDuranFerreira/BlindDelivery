@@ -58,7 +58,7 @@ namespace BlindDelivery.Gameplay.UI
                     if (AppBootstrap.Instance != null &&
                         AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
                     {
-                        _ = ui.BackAsync();
+                        _ = ui.CloseTopAsync();
                     }
                 };
             }

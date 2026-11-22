@@ -27,7 +27,6 @@
                 <ui:Label name="Hint" text="Tap a tool, then the map. Drag to move. Reach the door." class="hud-caption hint" />
             </ui:VisualElement>
             <ui:VisualElement name="ActionBar" class="action-bar">
-                <ui:Button name="SettingsButton" text="A11Y" class="hud-button" />
                 <ui:Button name="ShopButton" text="SHOP" class="hud-button" />
             </ui:VisualElement>
         </ui:VisualElement>
