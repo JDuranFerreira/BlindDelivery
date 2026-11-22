@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Items;
 using BlindDelivery.Core.Levels;
 using BlindDelivery.Gameplay.Items;
@@ -16,6 +17,14 @@ namespace BlindDelivery.Gameplay.Levels
     [CreateAssetMenu(menuName = "Blind Delivery/Level Data", fileName = "LevelData")]
     public sealed class LevelData : ScriptableObject
     {
+        /// <summary>One authored item placement that proves the level is solvable.</summary>
+        [Serializable]
+        public struct ReferencePlacement
+        {
+            public ItemType Type;
+            public Vector2 Position;
+        }
+
         [SerializeField] string id = "Level01";
         [SerializeField, Min(0)] int startingPoints = 100;
         [SerializeField, Min(1)] int crateTarget = 3;
@@ -23,8 +32,12 @@ namespace BlindDelivery.Gameplay.Levels
         [SerializeField, Min(0.1f)] float deliverymanSpeed = 2.5f;
         [SerializeField] ItemDefinitionAsset[] tools = Array.Empty<ItemDefinitionAsset>();
         [SerializeField] ItemDefinitionAsset[] fixtures = Array.Empty<ItemDefinitionAsset>();
+        [SerializeField] ReferencePlacement[] referenceSolution = Array.Empty<ReferencePlacement>();
 
         public IReadOnlyList<ItemDefinitionAsset> Tools => tools;
+
+        /// <summary>Placements the headless validator applies to prove this level can be finished.</summary>
+        public IReadOnlyList<ReferencePlacement> ReferenceSolution => referenceSolution;
 
         /// <summary>Level-design-only items (wind zones, etc.). Never enter the factory or HUD.</summary>
         public IReadOnlyList<ItemDefinitionAsset> Fixtures => fixtures;

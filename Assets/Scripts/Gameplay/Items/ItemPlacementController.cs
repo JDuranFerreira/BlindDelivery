@@ -77,7 +77,11 @@ namespace BlindDelivery.Gameplay.Items
 
         public ItemType? SelectedType { get; private set; }
 
-        void Start()
+        /// <summary>
+        /// Sets up factory, budget and scene fixtures without input subscriptions. Play Mode calls
+        /// this from Start; the headless level validator calls it from EditMode.
+        /// </summary>
+        public bool InitializeForValidation()
         {
             if (balance == null) balance = FindAnyObjectByType<GameBalanceAsset>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
@@ -112,6 +116,24 @@ namespace BlindDelivery.Gameplay.Items
             }
 
             RegisterSceneItems();
+            return budget != null;
+        }
+
+        /// <summary>Places a reference-solution item with no pointer or input service (validator only).</summary>
+        public GuidanceItem PlaceForValidation(ItemType type, Vector3 position)
+        {
+            if (factory == null || !factory.CanCreate(type)) return null;
+            GuidanceItem item = factory.Create(type, position, transform, ++nextInstanceId);
+            item.Commit();
+            placedItems.Add(item);
+            SettleOrDrop(item);
+            geometry?.Rebuild();
+            return item;
+        }
+
+        void Start()
+        {
+            InitializeForValidation();
 
             if (AppBootstrap.Instance != null)
             {

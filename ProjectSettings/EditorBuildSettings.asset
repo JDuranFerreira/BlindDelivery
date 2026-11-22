@@ -32,5 +32,14 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/LevelTest.unity
     guid: 8ba4280857bcd9f449f0eeaadd3b0ec8
+  - enabled: 1
+    path: Assets/Scenes/Downtown01.unity
+    guid: 9e87d43179799ea4c984d7b59e1f355d
+  - enabled: 1
+    path: Assets/Scenes/Downtown02.unity
+    guid: c88c0a53746a13040a093c7b8d07277b
+  - enabled: 1
+    path: Assets/Scenes/Industrial01.unity
+    guid: 7d79bad42a4cbeb4a97d1bf7f7581483
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}

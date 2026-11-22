@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.IO;
 using System.Text.RegularExpressions;
+using BlindDelivery.Gameplay.Balance;
 using BlindDelivery.Gameplay.Levels;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -17,12 +18,13 @@ namespace BlindDelivery.Editor
     /// </summary>
     public sealed class LevelAuthoringWindow : EditorWindow
     {
-        const string TemplatePrefab = "Assets/Prefabs/Levels/Level.prefab";
+        const string TemplateScene = "Assets/Scenes/Level01.unity";
         const string LevelsFolder = "Assets/Data/Levels";
         const string ScenesFolder = "Assets/Scenes";
 
         string levelName = "Level02";
         LevelData template = null;
+        static bool showGuides = true;
 
         [MenuItem("BlindDelivery/Level Authoring/Create Level...")]
         public static void Open()
@@ -36,19 +38,51 @@ namespace BlindDelivery.Editor
             {
                 template = AssetDatabase.LoadAssetAtPath<LevelData>(LevelsFolder + "/Level01.asset");
             }
+
+            SceneView.duringSceneGui += DrawGuides;
+        }
+
+        void OnDisable()
+        {
+            SceneView.duringSceneGui -= DrawGuides;
+        }
+
+        /// <summary>Shows A, B and the safe-fall threshold while authoring a layout (Tech Plan §4.10).</summary>
+        static void DrawGuides(SceneView view)
+        {
+            if (!showGuides || EditorApplication.isPlaying) return;
+            Level level = Object.FindAnyObjectByType<Level>();
+            if (level == null || level.StartPoint == null || level.EndPoint == null) return;
+
+            Vector3 a = level.StartPoint.position;
+            Vector3 b = level.EndPoint.position;
+            Handles.color = Color.green;
+            Handles.Label(a + Vector3.up * 0.4f, "A / Start");
+            Handles.DrawWireDisc(a, Vector3.forward, 0.45f);
+            Handles.color = Color.cyan;
+            Handles.Label(b + Vector3.up * 0.4f, "B / End");
+            Handles.DrawWireDisc(b, Vector3.forward, 0.45f);
+
+            GameBalanceAsset balance = Object.FindAnyObjectByType<GameBalanceAsset>();
+            int safeCells = balance != null ? balance.ToGameBalance().SafeFallHeightCells : 3;
+            float limitY = a.y - safeCells; // platforms are one world unit per cell
+            Handles.color = new Color(1f, 0.65f, 0f, 0.85f);
+            Handles.DrawLine(new Vector3(-20f, limitY, 0f), new Vector3(20f, limitY, 0f));
+            Handles.Label(new Vector3(-8f, limitY, 0f), "Safe fall: " + safeCells + " cells");
         }
 
         void OnGUI()
         {
             EditorGUILayout.LabelField("New level from template", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox(
-                "Creates Assets/Data/Levels/<Name>.asset and Assets/Scenes/<Name>.unity from the " +
-                "Level prefab, copies the template's tools and tuning, and enables the scene in " +
-                "Build Settings. Then use PlatformBuilder to author the layout.",
+                "Creates Assets/Data/Levels/<Name>.asset and Assets/Scenes/<Name>.unity by cloning " +
+                "the playable Level01 scene, copies the template's tools and tuning, and enables the " +
+                "scene in Build Settings. Then use PlatformBuilder to author the layout.",
                 MessageType.Info);
 
             levelName = EditorGUILayout.TextField("Level name", levelName);
             template = (LevelData)EditorGUILayout.ObjectField("Template level", template, typeof(LevelData), false);
+            showGuides = EditorGUILayout.Toggle("Show level guides", showGuides);
 
             EditorGUILayout.Space();
             using (new EditorGUI.DisabledScope(string.IsNullOrWhiteSpace(levelName) || template == null))
@@ -95,10 +129,9 @@ namespace BlindDelivery.Editor
                 throw new System.ArgumentException("Level name must start with a letter and use letters, digits or underscores.", nameof(requestedName));
             }
 
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(TemplatePrefab);
-            if (prefab == null || prefab.GetComponent<Level>() == null)
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(TemplateScene) == null)
             {
-                throw new System.InvalidOperationException("Template prefab " + TemplatePrefab + " is missing or has no Level component.");
+                throw new System.InvalidOperationException("Template scene " + TemplateScene + " is missing.");
             }
 
             EnsureFolder(LevelsFolder);
@@ -111,31 +144,37 @@ namespace BlindDelivery.Editor
             data.name = name;
             var dataSerialized = new SerializedObject(data);
             dataSerialized.FindProperty("id").stringValue = name;
-            dataSerialized.ApplyModifiedPropertiesWithoutUndo();
+            dataSerialized.ApplyModifiedProperties();
             AssetDatabase.CreateAsset(data, dataPath);
 
-            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-            GameObject root = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
-            root.name = name;
-            var levelSerialized = new SerializedObject(root.GetComponent<Level>());
-            levelSerialized.FindProperty("data").objectReferenceValue = data;
-            levelSerialized.ApplyModifiedPropertiesWithoutUndo();
+            // Clone the playable template scene, not the bare Level prefab: the scene carries the
+            // runner, placement controller, sensors and balance asset that make a level playable.
+            string previous = SceneManager.GetActiveScene().path;
+            EditorSceneManager.OpenScene(TemplateScene, OpenSceneMode.Single);
+            Level level = Object.FindAnyObjectByType<Level>();
+            if (level == null)
+            {
+                throw new System.InvalidOperationException("No Level component in " + TemplateScene + ".");
+            }
 
-            if (!EditorSceneManager.SaveScene(scene, scenePath))
+            level.gameObject.name = name;
+            var levelSerialized = new SerializedObject(level);
+            levelSerialized.FindProperty("data").objectReferenceValue = data;
+            levelSerialized.ApplyModifiedProperties();
+            if (!EditorSceneManager.SaveScene(SceneManager.GetActiveScene(), scenePath))
             {
                 throw new System.InvalidOperationException("Could not save " + scenePath + ".");
             }
 
-            EditorSceneManager.CloseScene(scene, true);
             AssetDatabase.SaveAssets();
 
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             scenes.Add(new EditorBuildSettingsScene(scenePath, true));
             EditorBuildSettings.scenes = scenes.ToArray();
 
-            if (openScene)
+            if (!openScene && !string.IsNullOrEmpty(previous))
             {
-                EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+                EditorSceneManager.OpenScene(previous, OpenSceneMode.Single);
             }
 
             return scenePath;

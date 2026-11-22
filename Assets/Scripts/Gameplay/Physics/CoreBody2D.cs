@@ -52,8 +52,15 @@ namespace BlindDelivery.Gameplay.Physics
         /// <summary>Shape centre in the Transform's local space; used to sync pose when the body falls.</summary>
         public Vector2 LocalCenter => localCenter;
 
-        void OnEnable()
+        void OnEnable() => EnsureBodyCreated();
+
+        /// <summary>
+        /// Creates the body/shape on demand. Play Mode calls this from OnEnable; the headless
+        /// validator calls it after loading a scene, because EditMode never invokes OnEnable.
+        /// </summary>
+        public void EnsureBodyCreated()
         {
+            if (created && body.isValid) return;
             if (!TryGetShape(out Vector2 center, out Vector2 boxSize))
             {
                 return;
@@ -155,7 +162,8 @@ namespace BlindDelivery.Gameplay.Physics
             transform.position = new Vector3(position.x, position.y, transform.position.z);
         }
 
-        void OnDisable()
+        /// <summary>Releases an EditMode-created body before the validator loads the next scene.</summary>
+        public void ReleaseBodyForValidation()
         {
             if (created && body.isValid)
             {
@@ -164,6 +172,8 @@ namespace BlindDelivery.Gameplay.Physics
 
             created = false;
         }
+
+        void OnDisable() => ReleaseBodyForValidation();
 
         void OnDrawGizmosSelected()
         {

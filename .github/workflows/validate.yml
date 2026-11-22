@@ -1,0 +1,46 @@
+name: Validate levels
+
+on:
+  push:
+    branches: [main, developer]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Unity Library
+        uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-${{ hashFiles('Packages/packages-lock.json', 'ProjectSettings/ProjectVersion.txt') }}
+          restore-keys: Library-
+
+      # A missing/invalid LevelData, world or clue makes -executeMethod throw, which fails the job.
+      - name: Validate level and world data
+        uses: game-ci/unity-actions@v2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          customParameters: -quit -batchmode -nographics -executeMethod BlindDelivery.Editor.LevelValidator.ValidateAllLevels
+
+      # Runs each level's reference solution through the real SimulationRunner in EditMode.
+      - name: Validate solvability
+        uses: game-ci/unity-actions@v2
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          customParameters: -quit -batchmode -nographics -executeMethod BlindDelivery.Editor.LevelSolvabilityValidator.ValidateAllSolvable
+
+      - name: EditMode tests
+        uses: game-ci/unity-test-runner@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          testMode: editmode
+          githubToken: ${{ secrets.GITHUB_TOKEN }}

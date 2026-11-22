@@ -48,13 +48,57 @@ namespace BlindDelivery.Editor
                 }
             }
 
+            var knownLevels = new HashSet<string>();
+            foreach (string guid in guids)
+            {
+                var level = AssetDatabase.LoadAssetAtPath<LevelData>(AssetDatabase.GUIDToAssetPath(guid));
+                if (level == null) continue;
+                string levelId = level.ToLevelConfig().Id;
+                if (!string.IsNullOrWhiteSpace(levelId)) knownLevels.Add(levelId);
+            }
+
+            string[] worldGuids = AssetDatabase.FindAssets("t:WorldData", new[] { "Assets/Data/Worlds" });
+            var claimed = new HashSet<string>();
+            foreach (string guid in worldGuids)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                var world = AssetDatabase.LoadAssetAtPath<WorldData>(path);
+                WorldConfig config = world != null ? world.ToConfig() : null;
+                if (config == null || string.IsNullOrWhiteSpace(config.Id))
+                {
+                    errors++;
+                    Debug.LogError("[LevelValidator] " + path + " - WorldData has no id.");
+                    continue;
+                }
+
+                foreach (string levelId in config.LevelIds)
+                {
+                    string issue = null;
+                    if (string.IsNullOrWhiteSpace(levelId) || !knownLevels.Contains(levelId))
+                    {
+                        issue = "references unknown level '" + levelId + "'";
+                    }
+                    else if (!claimed.Add(levelId))
+                    {
+                        issue = "level '" + levelId + "' is claimed by more than one world";
+                    }
+
+                    if (issue != null)
+                    {
+                        errors++;
+                        Debug.LogError("[LevelValidator] " + path + " - " + issue);
+                    }
+                }
+            }
+
             if (errors > 0)
             {
                 throw new InvalidOperationException(
-                    "[LevelValidator] " + errors + " error(s) in " + guids.Length + " level(s); build blocked.");
+                    "[LevelValidator] " + errors + " error(s) in level/world data; build blocked.");
             }
 
-            Debug.Log("[LevelValidator] " + guids.Length + " level(s) valid, " + warnings + " warning(s).");
+            Debug.Log("[LevelValidator] " + guids.Length + " level(s), " + worldGuids.Length +
+                      " world(s) valid, " + warnings + " warning(s).");
         }
 
         /// <summary>Validates one asset; reusable from the Inspector, tests and the build gate.</summary>

@@ -84,6 +84,15 @@ namespace BlindDelivery.Gameplay.Movement
         /// <summary>Hazard rule (GDD §4): a lethal object ends the run immediately.</summary>
         public void FailRun() => EndRun(delivered: false);
 
+        /// <summary>Headless entry point for the level validator; equivalent to the normal OnEnable init.</summary>
+        public bool InitializeForValidation() => worldReady || TryInitialize();
+
+        /// <summary>Advances one fixed step without waiting for Update (validator only).</summary>
+        public void StepForValidation(float deltaTime)
+        {
+            if (worldReady) Step(deltaTime);
+        }
+
         void OnEnable()
         {
             TryInitialize();

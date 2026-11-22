@@ -188,9 +188,15 @@ Each world must award enough stars to unlock the upgrades players need next.
 **Implementation status:** `Level01` is the playable reference level. Tutorial levels 1–5 exist as
 `LevelData` assets and scenes with progressively granted tools (JumpPad; +Cardbox; +Bridge;
 +Bubble Gum; +Oil) and are wired into Build Settings, with the game booting into Tutorial01 and
-the result screen's **NEXT** button advancing along the route. The layouts are currently copies of
-the reference level and will be authored individually by the designer; the tool sets and per-level
-point pools/prep/speed values are the implemented part.
+the result screen's **NEXT** button advancing along the route. The original five tutorial layouts were
+copies of the reference level; tool sets and per-level point pools/prep/speed values were the authored part.
+
+Phase 9 adds `WorldData` assets (Tutorial, Downtown, Industrial) with ordered level ids and star gates,
+three further levels (`Downtown01`, `Downtown02`, `Industrial01`) with distinct layouts, and a stored
+reference solution on every LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
+through the real SimulationRunner headlessly; the build gate and CI run both validators. The level
+authoring window clones the playable Level01 scene and draws A/B plus the safe-fall limit in the Scene
+view. Final hand-authored layouts for the full 50-level roster remain designer work.
 
 ### Leaderboard (planned)
 
