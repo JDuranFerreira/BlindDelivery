@@ -15,6 +15,7 @@ namespace BlindDelivery.Core.OptIn
         int filled;
         float windowSeconds;
         float worstFps;
+        bool hasWorst;
 
         public FpsMonitor(int windowFrames = 60)
         {
@@ -54,7 +55,11 @@ namespace BlindDelivery.Core.OptIn
             windowIndex = (windowIndex + 1) % window.Length;
 
             float frameFps = 1f / deltaTime;
-            worstFps = filled == 1 || frameFps < worstFps ? frameFps : worstFps;
+            if (!hasWorst || frameFps < worstFps)
+            {
+                worstFps = frameFps;
+                hasWorst = true;
+            }
         }
     }
 }

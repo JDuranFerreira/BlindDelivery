@@ -95,11 +95,9 @@ namespace BlindDelivery.Core.Levels
                     continue;
                 }
 
-                if (tool.Usage != ItemUsage.Guidance)
-                {
-                    issues.Add(new LevelIssue(LevelIssueSeverity.Error, "Tool.Usage",
-                        "Tool '" + tool.Type + "' is not a Guidance Object; it would be hidden from the HUD."));
-                }
+                // LevelData merges design-time fixtures into Tools with Usage=LevelObject.
+                // Tool.* checks apply only to player tools the HUD will offer.
+                if (tool.Usage != ItemUsage.Guidance) continue;
 
                 if (!seen.Add(tool.Type))
                 {

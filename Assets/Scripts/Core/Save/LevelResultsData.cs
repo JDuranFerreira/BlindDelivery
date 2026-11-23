@@ -48,7 +48,7 @@ namespace BlindDelivery.Core.Save
             }
 
             bool improved = false;
-            if (timeSeconds > 0f && timeSeconds < entry.bestTimeSeconds)
+            if (stars > 0 && timeSeconds > 0f && timeSeconds < entry.bestTimeSeconds)
             {
                 entry.bestTimeSeconds = timeSeconds;
                 improved = true;

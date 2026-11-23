@@ -83,6 +83,15 @@ namespace BlindDelivery.Services.Localization
             }
         }
 
+        /// <summary>
+        /// Unity TextAsset.name omits the file extension, so format must come from the content.
+        /// A JSON table always starts with an object; everything else is treated as CSV.
+        /// </summary>
+        public static bool LooksLikeJson(string text)
+        {
+            return !string.IsNullOrWhiteSpace(text) && text.TrimStart().StartsWith("{", StringComparison.Ordinal);
+        }
+
         void LoadFromResources()
         {
             var assets = Resources.LoadAll<TextAsset>(resourcesPath);
@@ -96,11 +105,11 @@ namespace BlindDelivery.Services.Localization
                 var table = new Dictionary<string, string>();
                 var pluralTable = new Dictionary<string, Dictionary<int, string>>();
 
-                if (asset.name.EndsWith(".json", StringComparison.OrdinalIgnoreCase))
+                if (LooksLikeJson(asset.text))
                 {
                     ParseJson(asset.text, table, pluralTable);
                 }
-                else if (asset.name.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+                else
                 {
                     ParseCsv(asset.text, table, pluralTable);
                 }

@@ -26,8 +26,12 @@ namespace BlindDelivery.Gameplay.Crates
 
         public IReadOnlyList<DroppedCrate> Falling => falling;
 
-        void OnEnable()
+        void OnEnable() => BindLevel();
+
+        /// <summary>Re-resolve level-owned collaborators after the host swaps the level instance.</summary>
+        public void BindLevel()
         {
+            if (runner != null) runner.CrateLost -= OnCrateLost;
             if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
             if (crackedPrefab != null)

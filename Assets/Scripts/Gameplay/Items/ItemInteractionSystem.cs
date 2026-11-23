@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BlindDelivery.Core.Audio;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Items;
+using BlindDelivery.Gameplay.Balance;
 using BlindDelivery.Gameplay.Movement;
 using UnityEngine;
 
@@ -42,6 +43,15 @@ namespace BlindDelivery.Gameplay.Items
             latchedWind.Clear();
             latchedPadId = -1;
             springCooldown = 0f;
+        }
+
+        /// <summary>Re-attach to the replacement runner and courier after a level swap.</summary>
+        public void BindLevel()
+        {
+            ResetForValidation();
+            SimulationRunner current = FindAnyObjectByType<SimulationRunner>();
+            GameBalanceAsset balanceAsset = FindAnyObjectByType<GameBalanceAsset>();
+            Initialize(balanceAsset != null ? balanceAsset.ToGameBalance() : new GameBalance(), current);
         }
 
         public void Initialize(GameBalance data, SimulationRunner simulationRunner)
@@ -95,20 +105,18 @@ namespace BlindDelivery.Gameplay.Items
                     pad.center.x, pad.extents.x, pad.max.y, x, y - halfHeight, horizontalReach, topBand);
                 if (!touching)
                 {
+                    latchedSpeed.Remove(id);
                     latchedHazard.Remove(id);
                     latchedWind.Remove(id);
-                    break;
+                    // Keep checking later items: one item being out of reach says nothing
+                    // about the ones after it in the placed-items list.
+                    continue;
                 }
 
                 switch (item.Type)
                 {
                     case ItemType.BubbleGum:
                     case ItemType.Oil:
-                        if (!touching)
-                        {
-                            latchedSpeed.Remove(id);
-                            break;
-                        }
                         if (!latchedSpeed.Add(id)) break;
                         runner.Machine.ApplySpeed(
                             ItemInteractionRules.SpeedFactor(balance, item.Type),

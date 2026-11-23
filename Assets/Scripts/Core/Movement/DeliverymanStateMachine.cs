@@ -98,30 +98,30 @@ namespace BlindDelivery.Core.Movement
                 case MovementState.Falling:
                     // Keep gravity's vertical velocity; only horizontal motion is controlled here.
                     motor.SetVelocity(facing * speed * 0.5f, vy);
-                    if (sensor.GroundBelow && vy <= 0.01f && y < fallStartY - 0.05f)
-                    {
-                        float cells = (float)Math.Max(0d, (fallStartY - y) / cellSize);
-                        FallLanded?.Invoke(cells);
-                        state = MovementState.Walking;
-                    }
+                    TryLand(sensor, vy, y);
                     break;
 
                 case MovementState.Launched:
                     // A spring owns vertical velocity until the launch lands. Walking must not
                     // overwrite the impulse with its constant-speed ground velocity.
                     motor.SetVelocity(launchVx, vy);
-                    if (sensor.GroundBelow && vy <= 0.01f && y < fallStartY - 0.05f)
-                    {
-                        float cells = (float)Math.Max(0d, (fallStartY - y) / cellSize);
-                        FallLanded?.Invoke(cells);
-                        state = MovementState.Walking;
-                    }
+                    TryLand(sensor, vy, y);
                     break;
 
                 case MovementState.Delivered:
                     motor.SetVelocity(0f, 0f);
                     break;
             }
+        }
+
+        void TryLand(MovementSensorResult sensor, float vy, float y)
+        {
+            if (!sensor.GroundBelow || vy > 0.01f) return;
+
+            // Clamp: a short drop (or numeric noise) must not report a negative distance.
+            float cells = (float)Math.Max(0d, (fallStartY - y) / cellSize);
+            FallLanded?.Invoke(cells);
+            state = MovementState.Walking;
         }
 
         /// <summary>

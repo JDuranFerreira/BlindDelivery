@@ -23,7 +23,7 @@ namespace BlindDelivery.Core.Scoring
             int bonus = Math.Max(0, Math.Min(cratesDelivered - target, capacity));
             bool plusPlus = capacity > 0 && cratesDelivered >= maxCrates;
 
-            return new StarResult(cratesDelivered, stars, bonus, plusPlus);
+            return new StarResult(cratesDelivered, stars, bonus, plusPlus, target);
         }
     }
 }

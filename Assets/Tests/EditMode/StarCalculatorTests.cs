@@ -69,6 +69,14 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void NonDefaultTarget_IsShownInTheRating()
+        {
+            StarResult result = StarCalculator.Calculate(2, target: 2);
+
+            Assert.That(result.Rating, Is.EqualTo("2 / 2 STARS"));
+        }
+
+        [Test]
         public void NegativeCrates_AreRejected()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => StarCalculator.Calculate(-1));

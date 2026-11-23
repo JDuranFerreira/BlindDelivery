@@ -39,8 +39,12 @@ namespace BlindDelivery.Gameplay.Sensory
 
         public SensoryReading LastReading { get; private set; }
 
-        void OnEnable()
+        void OnEnable() => BindLevel();
+
+        /// <summary>Re-resolve level-owned collaborators after the host swaps the level instance.</summary>
+        public void BindLevel()
         {
+            if (runner != null) runner.Stepped -= OnStep;
             if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
             if (items == null) items = FindAnyObjectByType<ItemPlacementController>();

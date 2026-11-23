@@ -7,13 +7,22 @@ using BlindDelivery.Core.Purchases;
 namespace BlindDelivery.Services.Purchases
 {
     /// <summary>
-    /// The BlindDelivery's default store: buys always succeed and nothing was ever owned. A real IAP
-    /// SDK (Unity IAP) replaces it by implementing <see cref="IStoreSink"/> and being passed into
-    /// <see cref="PurchaseService"/> at the composition root â€” no other change. Its knobs also make
-    /// it the honest fake in tests: scripted outcome per purchase and a scripted restore list.
+    /// The BlindDelivery's default store: buys succeed in Editor/development builds so the flow is
+    /// playable, and fail gracefully in shipping builds until a real IAP provider replaces this
+    /// seam. Nothing was ever owned.
     /// </summary>
     public sealed class StubStoreSink : IStoreSink
     {
+        /// <summary>
+        /// Stubs grant free purchases only in the Editor and development builds. A shipping build
+        /// gets graceful failures until a real IAP provider replaces this seam.
+        /// </summary>
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        public const bool GrantsPurchasesByDefault = true;
+#else
+        public const bool GrantsPurchasesByDefault = false;
+#endif
+
         Func<string, bool> nextOutcome;
         readonly List<ProductData> registered = new List<ProductData>();
         readonly List<string> restoreOwned = new List<string>();
@@ -28,8 +37,8 @@ namespace BlindDelivery.Services.Purchases
 
         public StubStoreSink()
         {
-            // BlindDelivery default: buys succeed so the purchase flow is playable out of the box.
-            nextOutcome = _ => true;
+            // Development builds stay playable; shipping builds refuse rather than give free items.
+            nextOutcome = _ => GrantsPurchasesByDefault;
         }
 
         /// <summary>Scripted outcome per purchase attempt (success by default).</summary>

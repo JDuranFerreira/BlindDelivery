@@ -22,6 +22,18 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void FailedRun_DoesNotChangeBestTime()
+        {
+            var data = new LevelResultsData();
+            Assert.IsTrue(data.Record("Level01", 6f, 2));
+
+            data.Record("Level01", 1f, 0);
+
+            Assert.AreEqual(6f, data.BestTime("Level01"), 0.0001f,
+                "A failed run has no best time, however fast it looked.");
+        }
+
+        [Test]
         public void BestTime_UnknownLevel_IsMaxValue()
         {
             var data = new LevelResultsData();

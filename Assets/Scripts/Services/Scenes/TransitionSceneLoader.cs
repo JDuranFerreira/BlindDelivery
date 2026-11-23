@@ -56,9 +56,31 @@ namespace BlindDelivery.Services.Scenes
             bus.Publish(new SceneTransitionStarted(sceneName));
             System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
 
-            await sequencer
-                .RunAsync(sceneName, CreateSingleOperation, token)
-                .ConfigureAwait(true);
+            bool loadCompleted = false;
+            try
+            {
+                await sequencer
+                    .RunAsync(sceneName, CreateSingleOperation, token)
+                    .ConfigureAwait(true);
+                loadCompleted = true;
+            }
+            finally
+            {
+                // The sequencer fades in on the happy path. If creating or pumping the operation
+                // throws (scene missing from Build Settings, cancellation), it never reaches that
+                // step and the opaque, raycast-blocking cover would soft-lock the game.
+                if (!loadCompleted && overlay != null)
+                {
+                    try
+                    {
+                        await overlay.FadeInAsync(CancellationToken.None).ConfigureAwait(true);
+                    }
+                    catch
+                    {
+                        // Preserve the original load failure; never mask it with a fade error.
+                    }
+                }
+            }
 
             await RunUnloadUnusedAssetsAsync(token).ConfigureAwait(true);
 

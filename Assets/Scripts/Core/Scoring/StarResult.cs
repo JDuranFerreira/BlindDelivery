@@ -9,15 +9,19 @@ namespace BlindDelivery.Core.Scoring
     /// </summary>
     public readonly struct StarResult
     {
-        public StarResult(int crates, int stars, int bonusStars, bool plusPlus)
+        public StarResult(int crates, int stars, int bonusStars, bool plusPlus, int target = 3)
         {
             Crates = crates;
             Stars = stars;
             BonusStars = bonusStars;
             PlusPlus = plusPlus;
+            Target = target;
         }
 
         public int Crates { get; }
+
+        /// <summary>Normal stars required to clear this level; shown in the rating.</summary>
+        public int Target { get; }
 
         /// <summary>Normal stars, 0 (fail) through 3.</summary>
         public int Stars { get; }
@@ -30,7 +34,7 @@ namespace BlindDelivery.Core.Scoring
 
         public bool Failed => Stars == 0;
 
-        public string Rating => Failed ? "FAILED" : Stars + " / 3 STARS";
+        public string Rating => Failed ? "FAILED" : Stars + " / " + Target + " STARS";
 
         public string BonusText => PlusPlus ? "++" : BonusStars > 0 ? "+" : string.Empty;
     }

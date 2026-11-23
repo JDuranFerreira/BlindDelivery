@@ -119,6 +119,9 @@ namespace BlindDelivery.Gameplay.Items
             return budget != null;
         }
 
+        /// <summary>Rebuild budget, factory and level solids against a freshly instantiated level.</summary>
+        public void BindLevel() => InitializeForValidation();
+
         /// <summary>Clears placed items between headless runs in the same host scene.</summary>
         public void ResetForValidation()
         {

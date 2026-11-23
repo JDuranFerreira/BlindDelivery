@@ -20,9 +20,11 @@ namespace BlindDelivery.Core.Audio
             return clamped <= 0f ? SilenceDb : (float)(20.0 * Math.Log10(clamped));
         }
 
-        /// <summary>dB back to linear 0..1; the exact inverse of <see cref="ToDb"/>.</summary>
+        /// <summary>dB back to linear 0..1; inverse of <see cref="ToDb"/> above the silence floor.</summary>
         public static float ToLinear(float db)
         {
+            // Silence is a one-way clamp: the dB floor maps back to true zero, not a quiet hiss.
+            if (float.IsNaN(db) || db <= SilenceDb) return 0f;
             return Math.Clamp((float)Math.Pow(10.0, db / 20.0), 0f, 1f);
         }
 

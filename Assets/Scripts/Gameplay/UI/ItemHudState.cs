@@ -20,6 +20,15 @@ namespace BlindDelivery.Gameplay.UI
 
         static readonly IReadOnlyList<ItemType> NoTools = Array.Empty<ItemType>();
 
+        void Awake() => BindLevel();
+
+        /// <summary>Re-resolve the runner and placement controller after a level swap in the host scene.</summary>
+        public void BindLevel()
+        {
+            if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
+            if (items == null) items = FindAnyObjectByType<ItemPlacementController>();
+        }
+
         /// <summary>
         /// Only the player tools this level grants. The placement controller builds its factory
         /// from those definitions, so level fixtures (wind, etc.) never reach the HUD.

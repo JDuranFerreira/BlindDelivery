@@ -129,6 +129,26 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void ShortDrop_LandsEvenWhenGroundIsOnlyMillimetresBelow()
+        {
+            var machine = new DeliverymanStateMachine(2f, cellSize: 1f);
+            var motor = new FakeMotor { Y = 4f, Vy = -1f };
+            machine.Tick(0.02f, Grounded, motor);
+            machine.Tick(0.02f, new MovementSensorResult(), motor);
+            Assert.That(machine.State, Is.EqualTo(MovementState.Falling));
+
+            float landed = -1f;
+            machine.FallLanded += distance => landed = distance;
+            motor.Y = 3.98f;
+            motor.Vy = -0.5f;
+            machine.Tick(0.02f, Grounded, motor);
+
+            Assert.That(machine.State, Is.EqualTo(MovementState.Walking),
+                "A 0.02-cell drop must land, not stall in Falling at half speed forever.");
+            Assert.That(landed, Is.EqualTo(0.02f).Within(0.001f));
+        }
+
+        [Test]
         public void Deliver_StopsTheController()
         {
             var machine = new DeliverymanStateMachine(2f);

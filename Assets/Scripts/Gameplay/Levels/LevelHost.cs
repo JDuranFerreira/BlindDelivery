@@ -1,5 +1,8 @@
 using System.Threading.Tasks;
+using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
+using BlindDelivery.Gameplay.Sensory;
+using BlindDelivery.Gameplay.UI;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 
@@ -69,8 +72,28 @@ namespace BlindDelivery.Gameplay.Levels
             current = Instantiate(prefab, transform);
             current.name = levelId;
             WorldBackgroundPresenter.Apply(current, levelId);
+            BindHostSystems();
             CurrentLevelId = levelId;
             return true;
+        }
+
+        /// <summary>
+        /// The host scene outlives each level prefab. Re-resolve every persistent system against
+        /// the newly instantiated runner/geometry so replay and next-level keep working.
+        /// </summary>
+        public void BindHostSystems()
+        {
+            // Placement first: it registers the new level's authored items as solids.
+            foreach (ItemPlacementController system in FindObjectsByType<ItemPlacementController>(FindObjectsSortMode.None))
+                system.BindLevel();
+            foreach (ItemInteractionSystem system in FindObjectsByType<ItemInteractionSystem>(FindObjectsSortMode.None))
+                system.BindLevel();
+            foreach (SensorySystem system in FindObjectsByType<SensorySystem>(FindObjectsSortMode.None))
+                system.BindLevel();
+            foreach (CrateVisualSystem system in FindObjectsByType<CrateVisualSystem>(FindObjectsSortMode.None))
+                system.BindLevel();
+            foreach (ItemHudState system in FindObjectsByType<ItemHudState>(FindObjectsSortMode.None))
+                system.BindLevel();
         }
 
         /// <summary>NEXT action: keep the result screen up, swap level, then reveal the new one.</summary>

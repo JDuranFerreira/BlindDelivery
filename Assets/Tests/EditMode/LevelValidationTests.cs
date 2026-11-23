@@ -95,7 +95,7 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void DuplicateAndMisplacedTools_AreReported()
+        public void DuplicateToolsAndLevelFixtures_AreReportedWithoutRejectingFixtures()
         {
             LevelConfig level = Valid();
             level.Tools = new[]
@@ -109,7 +109,8 @@ namespace BlindDelivery.Tests.EditMode
             List<LevelIssue> issues = LevelValidation.Validate(level);
 
             Assert.That(Has(issues, "Tool.Duplicate"), Is.True);
-            Assert.That(Has(issues, "Tool.Usage"), Is.True);
+            Assert.That(Has(issues, "Tool.Usage"), Is.False,
+                "LevelData merges design-time fixtures into Tools; they are not misplaced player tools.");
             Assert.That(Has(issues, "Tool.Empty"), Is.True);
         }
 
