@@ -63,12 +63,12 @@ A single SimulationRunner owns time. Each fixed step it runs in this order: upda
 A state machine with these states: Idle (prep phase), Walking, Turning, Falling, Launched (spring or wind), Slowed, Delivered and Dead. Transitions are driven by sensor results, not by scene scripting.
 
 - Walking moves at the level's speed and flips direction on a wall or blocking item hit.
-- Falling records the start height. On landing, the fall distance in cells is compared with Safe Fall Height from GameBalance. Over the limit calls CrateStack.LoseTop(), unless a cushion or cargo insurance absorbs it.
+- Falling records the start height. On landing, the fall distance in cells is compared with Safe Fall Height from GameBalance. At or above the limit it calls `CrateStack.ApplyFall`, unless a cushion absorbs it.
 - Slowed is only reachable if the Slow-Down upgrade is owned, and its speed factor and duration come from the upgrade level.
 
 ### 4.3 Crate stack
 
-A plain C# class in Core holding the crate count and capacity (3 base, up to 5). It raises events for lost, dropped and delivered. A separate view component in Gameplay renders the stack and the wobble, which grows with stack height and deliveryman speed. Wobble is visual only and never changes the rules.
+A plain C# class in Core holding the crate count and capacity (3 base, up to 5), with rules for falling/hazard losses. Gameplay's `CarriedCrateStack` renders one box per crate at a fixed hand anchor, stacked 0.5 units apart; those boxes are visual-only and carry no physics bodies, so they never collide with the courier. A lost crate removes the top box while a separate dropped-crate visual falls away. Wobble is not implemented.
 
 ### 4.4 Sensory system
 
@@ -121,7 +121,7 @@ Each phase ends with a test. Do not start the next phase until the done-when tes
 | 0. Foundation | Create the new assemblies and the test assembly. Add GameBalance asset with Safe Fall Height 3, fixed step, item costs. Strip the tower defense grid out of the gameplay path. | Project compiles. An edit mode test reads Safe Fall Height 3 from GameBalance. |
 | 1. Core rules | CrateStack, PointsPool, StarCalculator, UpgradeService gating, LevelData types, all as plain C#. | Unit tests pass: 2 crates gives 2 stars, 5 crates gives plus-plus rating, points floor at zero and never fail, a tier will not buy without enough stars, and stars are never deducted. |
 | 2. Simulation and tile layer | SimulationRunner with manual 2D Physics Core stepping (`PhysicsWorld.Simulate`, `SimulationType.Script`). Tilemap level loader. Tile query for fall height in cells. | A test level loads and the same inputs give the same final deliveryman position on two runs in the editor. |
-| 3. Deliveryman walks | Deliveryman controller states Idle, Walking, Turning, Falling, Delivered. Gravity, wall turns, A to B. | In a flat test level, the deliveryman walks from A to B and turns at walls. A fall of 4 cells loses 1 crate, a fall of 3 does not. |
+| 3. Deliveryman walks | Deliveryman controller states Idle, Walking, Turning, Falling, Delivered. Gravity, wall turns, A to B. | In a flat test level, the deliveryman walks from A to B and turns at walls. A fall of 3 cells loses 1 crate, a fall of 2 does not. |
 | 4. Item placement | ItemDefinition assets, PlacementController, ghost validation with OverlapBox, move by hold and drag, cooldown ring. Ramp and tactile tile first. | You can place a ramp with one thumb, it rejects overlapping spots, you can move it, and it cannot be moved again until the cooldown ends. |
 | 5. Full toolkit | Spring, cushion, wind break, beacon. Hazards and wind zones. | Each item has a test level proving its effect: spring launches up, cushion absorbs a long drop, wind lifts the deliveryman, wind break stops it. |
 | 6. Vertical slice | One complete level with HUD, points meter, prep countdown, stars result screen. Placeholder art and audio. | A tester who has not seen the game finishes the level, gets stars and a score, and replays it without help. |

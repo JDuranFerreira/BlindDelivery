@@ -6,14 +6,23 @@ namespace BlindDelivery.Tests.EditMode
     public class CrateStackTests
     {
         [Test]
-        public void Fall_LongerThanSafeHeight_LosesOneCrate()
+        public void Fall_AtOrBeyondSafeHeight_LosesOneCrate()
         {
-            var crates = new CrateStack(3);
+            var crates = new CrateStack(4);
 
-            Assert.That(crates.ApplyFall(3f, 3, false), Is.False);
+            Assert.That(crates.ApplyFall(3f, 3, false), Is.True);
             Assert.That(crates.Count, Is.EqualTo(3));
             Assert.That(crates.ApplyFall(3.1f, 3, false), Is.True);
             Assert.That(crates.Count, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Fall_BelowSafeHeight_KeepsEveryCrate()
+        {
+            var crates = new CrateStack(3);
+
+            Assert.That(crates.ApplyFall(2.9f, 3, false), Is.False);
+            Assert.That(crates.Count, Is.EqualTo(3));
         }
 
         [Test]

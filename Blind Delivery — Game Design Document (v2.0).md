@@ -8,7 +8,7 @@
 
 **Genre:** 2D vertical puzzle-platformer with indirect control (Lemmings-inspired) **Platform:** Mobile (iOS/Android), portrait orientation, one-handed play **Session Length:** 2–5 minutes per run **Target Audience:** Casual/puzzle players, accessibility-conscious gamers
 
-**Elevator Pitch:** A blindfolded courier walks automatically from point A to point B, carrying crates on his head. You can't control him. Instead, you place and move Guidance Objects (ramps, bridges, jump pads, cardboxes, crates, bubble gum, oil) to build his route, while Level Objects (audio beacons, wind breaks, spikes, falling objects) are authored into the level. Every crate that survives the trip earns you stars.
+**Elevator Pitch:** A blindfolded courier walks automatically from point A to point B, carrying a stack of crates in his hands. You can't control him. Instead, you place and move Guidance Objects (ramps, bridges, jump pads, cardboxes, crates, bubble gum, oil) to build his route, while Level Objects (audio beacons, wind breaks, spikes, falling objects) are authored into the level. Every crate that survives the trip earns you stars.
 
 **Key design pillars:**
 
@@ -44,8 +44,8 @@
 ### Crates
 
 - Every run starts with 3 crates. The Box Capacity upgrade raises this to up to 5.
-- Crates are stacked on his head. Stack height equals the number of crates he carries (max 5), and a taller stack wobbles more, so carrying more feels like a real risk.
-- **Fall rule:** a fall longer than the Safe Fall Height loses 1 crate from the top of the stack. Safe Fall Height is a single global value stored in the game data, currently 3 cells. It is the same for every level and can be changed to 2 later as a balance decision. Cardboxes and ramps are the designed way to survive longer drops.
+- Crates are carried in his hands at a fixed point, stacked one on top of another. Stack height equals the number of crates he carries (max 5).
+- **Fall rule:** a fall of **at least** the Safe Fall Height loses 1 crate from the top of the carried stack. Safe Fall Height is a single global value stored in the game data, currently 3 cells. It is the same for every level and can be changed to 2 later as a balance decision. Cardboxes and ramps are the designed way to survive longer drops. The courier carries the crates as a fixed vertical stack in his hands; losing one removes the top box while a dropped crate falls separately.
 - The safe fall height is shown in-game with a faint marker at platform edges so players can read it at a glance.
 
 | State | Behaviour | Visual |

@@ -36,7 +36,7 @@ namespace BlindDelivery.Core.Crates
             if (fallCells < 0f) throw new ArgumentOutOfRangeException(nameof(fallCells));
             if (safeFallHeightCells < 0) throw new ArgumentOutOfRangeException(nameof(safeFallHeightCells));
 
-            return !cushioned && fallCells > safeFallHeightCells && LoseOne();
+            return !cushioned && fallCells >= safeFallHeightCells && LoseOne();
         }
     }
 }
