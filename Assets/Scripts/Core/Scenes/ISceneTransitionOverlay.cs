@@ -11,6 +11,10 @@ namespace BlindDelivery.Core.Scenes
     /// </summary>
     public interface ISceneTransitionOverlay
     {
+        /// <summary>
+        /// True while the cover is up. After a completed <see cref="FadeInAsync"/> this is
+        /// false; the sequencer must not treat that as a failed fade.
+        /// </summary>
         bool IsVisible { get; }
 
         /// <summary>Fade to opaque. Reset the progress bar before returning.</summary>

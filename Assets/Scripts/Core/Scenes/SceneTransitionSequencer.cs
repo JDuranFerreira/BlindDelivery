@@ -46,31 +46,52 @@ namespace BlindDelivery.Core.Scenes
 
             token.ThrowIfCancellationRequested();
 
-            if (overlay != null)
+            bool covered = false;
+            bool uncovered = false;
+            try
             {
-                await overlay.FadeOutAsync(token).ConfigureAwait(true);
-                overlay.SetProgress(0f);
+                if (overlay != null)
+                {
+                    await overlay.FadeOutAsync(token).ConfigureAwait(true);
+                    covered = true;
+                    overlay.SetProgress(0f);
+
+                    if (!overlay.IsVisible)
+                    {
+                        throw new InvalidOperationException(
+                            "The transition overlay hid itself mid-load; the fresh scene would be" +
+                            " revealed before its first frame is drawn.");
+                    }
+                }
+
+                await PumpAsync(createOperation(sceneName), token).ConfigureAwait(true);
+
+                if (overlay != null)
+                {
+                    // FadeInAsync is authoritative. A production overlay ends it with
+                    // IsVisible = false; that is success, not a broken screen.
+                    await overlay.FadeInAsync(token).ConfigureAwait(true);
+                    uncovered = true;
+                }
             }
-
-            await PumpAsync(createOperation(sceneName), token).ConfigureAwait(true);
-
-            if (overlay != null)
+            catch
             {
-                if (!overlay.IsVisible)
+                // The cover is opaque and blocks raycasts. If anything after the fade-out throws,
+                // take it off before propagating - including cancellation - but never mask the
+                // original failure with a cleanup failure.
+                if (covered && !uncovered && overlay != null)
                 {
-                    throw new InvalidOperationException(
-                        "The transition overlay hid itself mid-load; the fresh scene would be" +
-                        " revealed before its first frame is drawn.");
+                    try
+                    {
+                        await overlay.FadeInAsync(CancellationToken.None).ConfigureAwait(true);
+                    }
+                    catch
+                    {
+                        // Preserve the original exception.
+                    }
                 }
 
-                await overlay.FadeInAsync(token).ConfigureAwait(true);
-
-                if (!overlay.IsVisible)
-                {
-                    throw new InvalidOperationException(
-                        "The transition overlay hid itself during fade-in; the fresh scene would be" +
-                        " revealed before its first frame is drawn.");
-                }
+                throw;
             }
         }
 

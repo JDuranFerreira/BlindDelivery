@@ -89,16 +89,46 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void AnOverlayThatHidItself_IsAnError_NotASilentUncoveredLoad()
+        public void AnOverlayThatHidesItselfDuringFadeIn_IsAccepted()
         {
+            // The production SceneFadeOverlay ends FadeInAsync with IsVisible = false. That is
+            // normal, not a failure, and must not trigger a second fade or an exception.
             FakeOverlay overlay = new FakeOverlay(hideSelf: true);
-            SceneTransitionSequencer sequencer = new SceneTransitionSequencer(overlay);
-
             FakeOperationFactory factory = new FakeOperationFactory(
                 new FakeOperation(new[] { 0.5f, 1f }, holdsAtGate: false));
+            var sequencer = new SceneTransitionSequencer(overlay);
+
+            Assert.DoesNotThrowAsync(() => sequencer.RunAsync("MainMenu", factory.Create));
+            Assert.That(overlay.Log.Count(c => c == "fadeIn"), Is.EqualTo(1));
+            Assert.That(overlay.IsVisible, Is.False);
+        }
+
+        [Test]
+        public void CreateOperationFailure_FadesBackInAndPreservesTheError()
+        {
+            var overlay = new FakeOverlay();
+            var sequencer = new SceneTransitionSequencer(overlay);
+            var boom = new InvalidOperationException("scene missing from Build Settings");
 
             Assert.ThrowsAsync<InvalidOperationException>(
-                () => sequencer.RunAsync("MainMenu", factory.Create));
+                () => sequencer.RunAsync("MainMenu", _ => throw boom));
+
+            Assert.That(overlay.Log.Count(c => c == "fadeIn"), Is.EqualTo(1),
+                "A load that fails after the cover goes up must still take it off.");
+        }
+
+        [Test]
+        public void CancelledMidLoad_FadesBackIn()
+        {
+            var overlay = new FakeOverlay();
+            using var source = new CancellationTokenSource();
+            var sequencer = new SceneTransitionSequencer(overlay);
+            var operation = new CancellingOperation(source);
+
+            Assert.ThrowsAsync<TaskCanceledException>(
+                () => sequencer.RunAsync("MainMenu", _ => operation, source.Token));
+
+            Assert.That(overlay.Log.Count(c => c == "fadeIn"), Is.EqualTo(1));
         }
 
         [Test]
@@ -156,6 +186,25 @@ namespace BlindDelivery.Tests.EditMode
                 }
 
                 log.Add("fadeIn");
+                return Task.CompletedTask;
+            }
+        }
+
+        sealed class CancellingOperation : ISceneOperation
+        {
+            readonly CancellationTokenSource source;
+
+            public CancellingOperation(CancellationTokenSource source) => this.source = source;
+
+            public float Progress => 0f;
+            public bool IsDone => false;
+            public bool ActivationRequested => false;
+
+            public Task ActivateAsync(CancellationToken token = default) => Task.CompletedTask;
+
+            public Task WaitOneFrameAsync(CancellationToken token = default)
+            {
+                source.Cancel();
                 return Task.CompletedTask;
             }
         }

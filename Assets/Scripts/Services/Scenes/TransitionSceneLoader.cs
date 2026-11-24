@@ -28,16 +28,19 @@ namespace BlindDelivery.Services.Scenes
         readonly ISceneTransitionOverlay overlay;
         readonly Func<Task> unloadUnusedAssets;
         readonly SceneTransitionSequencer sequencer;
+        readonly Func<string, ISceneOperation> createOperation;
         readonly List<string> additiveScenes = new List<string>();
 
         public TransitionSceneLoader(
             IEventBus bus,
             ISceneTransitionOverlay overlay = null,
-            Func<Task> unloadUnusedAssets = null)
+            Func<Task> unloadUnusedAssets = null,
+            Func<string, ISceneOperation> createOperation = null)
         {
             this.bus = bus ?? throw new ArgumentNullException(nameof(bus));
             this.overlay = overlay;
             this.unloadUnusedAssets = unloadUnusedAssets;
+            this.createOperation = createOperation ?? CreateSingleOperation;
             sequencer = new SceneTransitionSequencer(overlay);
         }
 
@@ -56,31 +59,9 @@ namespace BlindDelivery.Services.Scenes
             bus.Publish(new SceneTransitionStarted(sceneName));
             System.Diagnostics.Stopwatch elapsed = System.Diagnostics.Stopwatch.StartNew();
 
-            bool loadCompleted = false;
-            try
-            {
-                await sequencer
-                    .RunAsync(sceneName, CreateSingleOperation, token)
-                    .ConfigureAwait(true);
-                loadCompleted = true;
-            }
-            finally
-            {
-                // The sequencer fades in on the happy path. If creating or pumping the operation
-                // throws (scene missing from Build Settings, cancellation), it never reaches that
-                // step and the opaque, raycast-blocking cover would soft-lock the game.
-                if (!loadCompleted && overlay != null)
-                {
-                    try
-                    {
-                        await overlay.FadeInAsync(CancellationToken.None).ConfigureAwait(true);
-                    }
-                    catch
-                    {
-                        // Preserve the original load failure; never mask it with a fade error.
-                    }
-                }
-            }
+            await sequencer
+                .RunAsync(sceneName, createOperation, token)
+                .ConfigureAwait(true);
 
             await RunUnloadUnusedAssetsAsync(token).ConfigureAwait(true);
 
