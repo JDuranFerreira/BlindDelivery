@@ -11,10 +11,10 @@ namespace BlindDelivery.Core.Movement
     {
         readonly float speed;
         readonly float turnDuration;
-        readonly float cellSize;
+        readonly IMotor motor;
+        readonly FallMeasurement fall;
 
         float turnRemaining;
-        float fallStartY;
         float launchVx;
         float slowRemaining;
         float slowFactor = 1f;
@@ -24,24 +24,25 @@ namespace BlindDelivery.Core.Movement
         /// <summary>Raised once when a fall ends, with the drop distance in level cells.</summary>
         public event Action<float> FallLanded;
 
-        public DeliverymanStateMachine(float speed, float turnDuration = 0.12f, float cellSize = 1f)
+        public DeliverymanStateMachine(IMotor motor, float speed, float turnDuration = 0.12f, float cellSize = 1f)
         {
+            if (motor == null) throw new ArgumentNullException(nameof(motor));
             if (speed <= 0f) throw new ArgumentOutOfRangeException(nameof(speed));
             if (turnDuration < 0f) throw new ArgumentOutOfRangeException(nameof(turnDuration));
             if (cellSize <= 0f) throw new ArgumentOutOfRangeException(nameof(cellSize));
 
+            this.motor = motor;
             this.speed = speed;
             this.turnDuration = turnDuration;
-            this.cellSize = cellSize;
+            fall = new FallMeasurement(cellSize);
         }
 
         public MovementState State => state;
 
         public int Facing => facing;
 
-        public void Tick(float deltaTime, MovementSensorResult sensor, IMotor motor)
+        public void Tick(float deltaTime, MovementSensorResult sensor)
         {
-            if (motor == null) throw new ArgumentNullException(nameof(motor));
             motor.ReadPosition(out float x, out float y);
             motor.ReadVelocity(out float vx, out float vy);
 
@@ -76,7 +77,7 @@ namespace BlindDelivery.Core.Movement
                     else if (!sensor.GroundAhead && !sensor.GroundBelow)
                     {
                         state = MovementState.Falling;
-                        fallStartY = y;
+                        fall.Begin(y);
                         motor.SetVelocity(facing * currentSpeed * 0.5f, vy);
                     }
                     else
@@ -97,6 +98,7 @@ namespace BlindDelivery.Core.Movement
 
                 case MovementState.Falling:
                     // Keep gravity's vertical velocity; only horizontal motion is controlled here.
+                    fall.NoteVertical(y, vy);
                     motor.SetVelocity(facing * speed * 0.5f, vy);
                     TryLand(sensor, vy, y);
                     break;
@@ -104,6 +106,8 @@ namespace BlindDelivery.Core.Movement
                 case MovementState.Launched:
                     // A spring owns vertical velocity until the launch lands. Walking must not
                     // overwrite the impulse with its constant-speed ground velocity.
+                    // FallMeasurement advances the origin to the apex while rising.
+                    fall.NoteVertical(y, vy);
                     motor.SetVelocity(launchVx, vy);
                     TryLand(sensor, vy, y);
                     break;
@@ -118,8 +122,7 @@ namespace BlindDelivery.Core.Movement
         {
             if (!sensor.GroundBelow || vy > 0.01f) return;
 
-            // Clamp: a short drop (or numeric noise) must not report a negative distance.
-            float cells = (float)Math.Max(0d, (fallStartY - y) / cellSize);
+            float cells = fall.End(y);
             FallLanded?.Invoke(cells);
             state = MovementState.Walking;
         }
@@ -146,22 +149,20 @@ namespace BlindDelivery.Core.Movement
         /// Applies a one-shot launch (spring/jumppad). Horizontal speed is held for the whole arc;
         /// vertical speed stays under gravity until the deliveryman lands again.
         /// </summary>
-        public void Launch(IMotor motor, float vx, float vy)
+        public void Launch(float vx, float vy)
         {
-            if (motor == null) throw new ArgumentNullException(nameof(motor));
             if (state == MovementState.Delivered) return;
 
             motor.ReadPosition(out float x, out float y);
-            fallStartY = y;
+            fall.Begin(y);
             launchVx = vx;
             state = MovementState.Launched;
             motor.SetVelocity(vx, vy);
         }
 
         /// <summary>Stops the controller at the end point. The crate/delivery event follows elsewhere.</summary>
-        public void Deliver(IMotor motor)
+        public void Deliver()
         {
-            if (motor == null) throw new ArgumentNullException(nameof(motor));
             slowRemaining = 0f;
             slowFactor = 1f;
             state = MovementState.Delivered;

@@ -11,7 +11,7 @@ namespace BlindDelivery.Gameplay.UI
     /// are USS classes on the document root; text scale multiplies each label's measured base size.
     /// Kept outside the settings screen so the HUD and overlays pick up changes without a reload.
     /// </summary>
-    public sealed class AccessibilityPresenter : MonoBehaviour
+    public sealed class AccessibilityPresenter : MonoBehaviour, ISceneServiceConsumer
     {
         [SerializeField] UIDocument document;
 
@@ -24,15 +24,18 @@ namespace BlindDelivery.Gameplay.UI
         float lastScale = -1f;
         ColorBlindPalette lastPalette = ColorBlindPalette.None;
 
+        public void Configure(SceneServiceBundle services)
+        {
+            if (bus != null) bus.Unsubscribe<SettingsChanged>(OnSettingsChanged);
+            settings = services.Settings;
+            bus = services.Events;
+            if (bus != null) bus.Subscribe<SettingsChanged>(OnSettingsChanged);
+            applied = false;
+        }
+
         void OnEnable()
         {
             if (document == null) document = GetComponent<UIDocument>();
-            if (AppBootstrap.Instance != null)
-            {
-                AppBootstrap.Instance.Services.TryGet<ISettingsService>(out settings);
-                AppBootstrap.Instance.Services.TryGet<IEventBus>(out bus);
-            }
-            if (bus != null) bus.Subscribe<SettingsChanged>(OnSettingsChanged);
             applied = false;
         }
 

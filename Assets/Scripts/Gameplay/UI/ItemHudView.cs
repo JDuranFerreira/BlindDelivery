@@ -1,5 +1,6 @@
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Gameplay.Levels;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -10,7 +11,7 @@ namespace BlindDelivery.Gameplay.UI
     /// The item toolbar screen. All reusable plumbing lives in ToolkitScreenView; this class only
     /// renders IItemHudState and reports whether the pointer is over its toolbar.
     /// </summary>
-    public sealed class ItemHudView : ToolkitScreenView, IPointerBlocker
+    public sealed class ItemHudView : ToolkitScreenView, IPointerBlocker, ISceneServiceConsumer
     {
         [SerializeField] UnityEngine.Object stateSource;
         [SerializeField] Sprite[] toolIcons = new Sprite[6];
@@ -25,11 +26,21 @@ namespace BlindDelivery.Gameplay.UI
         VisualElement cooldownFill;
         VisualElement pointsFill;
         readonly VisualElement[] toolCooldownFills = new VisualElement[6];
+        Button shopButton;
+        Button resetButton;
         IItemHudState state;
+        UIManager ui;
+        LevelHost runReset;
         bool pointerOverToolbar;
         float lastUiClick;
 
         public bool BlocksWorldInput => pointerOverToolbar || Time.unscaledTime - lastUiClick < 0.25f;
+
+        public void Configure(SceneServiceBundle services)
+        {
+            ui = services.UI;
+            runReset = services.RunReset;
+        }
 
         protected override void Bind(VisualElement root)
         {
@@ -71,18 +82,41 @@ namespace BlindDelivery.Gameplay.UI
                 toolbar.RegisterCallback<PointerLeaveEvent>(_ => pointerOverToolbar = false);
             }
 
-            Button shopButton = Find<Button>("ShopButton");
-            if (shopButton != null) shopButton.clicked += OpenShop;
+            shopButton = Find<Button>("ShopButton");
+            if (shopButton != null)
+            {
+                shopButton.tooltip = "Open shop";
+                shopButton.clicked += OpenShop;
+            }
+
+            resetButton = Find<Button>("ResetButton");
+            if (resetButton != null)
+            {
+                resetButton.tooltip = "Restart level";
+                resetButton.clicked += ResetRun;
+            }
         }
 
         void OpenShop()
         {
             lastUiClick = Time.unscaledTime;
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            if (ui == null)
             {
-                _ = ui.PushAsync("Shop");
+                Debug.LogWarning("[ItemHudView] UIManager was not injected; shop button is inactive.", this);
+                return;
             }
+            _ = ui.PushAsync(ScreenIds.Shop);
+        }
+
+        void ResetRun()
+        {
+            lastUiClick = Time.unscaledTime;
+            if (runReset == null)
+            {
+                Debug.LogWarning("[ItemHudView] LevelHost was not injected; reset button is inactive.", this);
+                return;
+            }
+            _ = runReset.ResetRunAsync();
         }
 
         void Update()

@@ -12,9 +12,11 @@ namespace BlindDelivery.Gameplay.UI
     /// End-of-run screen: normal stars, gold bonus stars and the efficiency score, plus a single
     /// Replay action so a first-time tester can restart without help (Tech Plan phase 6).
     /// </summary>
-    public sealed class ResultScreenView : ToolkitScreenView
+    public sealed class ResultScreenView : ToolkitScreenView, ISceneServiceConsumer
     {
         [SerializeField] UnityEngine.Object stateSource;
+
+        ISceneLoader scenes;
 
         Label title;
         Label stars;
@@ -24,6 +26,11 @@ namespace BlindDelivery.Gameplay.UI
         Label best;
         Button nextButton;
         IResultState state;
+
+        public void Configure(SceneServiceBundle services)
+        {
+            scenes = services.Scenes;
+        }
 
         protected override void Bind(VisualElement root)
         {
@@ -70,11 +77,7 @@ namespace BlindDelivery.Gameplay.UI
             string next = state != null ? state.NextLevelId : null;
             if (string.IsNullOrEmpty(next)) return;
 
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
-            {
-                _ = loader.LoadAsync(next);
-            }
+            if (scenes != null) _ = scenes.LoadAsync(next);
         }
 
         void Update()

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
-using BlindDelivery.Gameplay.Movement;
+using BlindDelivery.Core.Run;
 using BlindDelivery.Gameplay.Physics;
+using BlindDelivery.Gameplay.UI;
 using UnityEngine;
 
 namespace BlindDelivery.Gameplay.Crates
@@ -11,7 +12,7 @@ namespace BlindDelivery.Gameplay.Crates
     /// physics bodies. The count comes from Core's CrateStack; this class only renders it.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class CarriedCrateStack : MonoBehaviour
+    public sealed class CarriedCrateStack : MonoBehaviour, ISceneServiceConsumer
     {
         [SerializeField] Transform anchor;
         [SerializeField] GameObject boxPrefab;
@@ -19,9 +20,14 @@ namespace BlindDelivery.Gameplay.Crates
         [SerializeField] int sortingOrder = 2;
 
         readonly List<GameObject> boxes = new List<GameObject>();
-        SimulationRunner runner;
+        RunContextProvider runs;
 
         public int BoxCount => boxes.Count;
+
+        public void Configure(SceneServiceBundle services)
+        {
+            runs = services.Runs;
+        }
 
         /// <summary>Editor/test wiring for the fixed point and the box prefab.</summary>
         public void Configure(Transform stackAnchor, GameObject prefab, float height = 0.5f)
@@ -33,17 +39,15 @@ namespace BlindDelivery.Gameplay.Crates
 
         void Awake()
         {
-            runner = FindAnyObjectByType<SimulationRunner>();
             SyncTo(CurrentCount);
         }
 
         void Update()
         {
-            if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             SyncTo(CurrentCount);
         }
 
-        int CurrentCount => runner != null && runner.Crates != null ? runner.Crates.Count : 0;
+        int CurrentCount => runs != null ? runs.Snapshot.CrateCount : 0;
 
         /// <summary>Makes the visible stack match the carried count, from the anchor upward.</summary>
         public void SyncTo(int count)

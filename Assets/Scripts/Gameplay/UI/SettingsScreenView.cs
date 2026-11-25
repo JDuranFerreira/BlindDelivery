@@ -10,21 +10,25 @@ namespace BlindDelivery.Gameplay.UI
     /// Player-facing accessibility screen. It is a pure adapter over ISettingsService: every
     /// control writes through a typed setter, so persistence and change events stay in SettingsService.
     /// </summary>
-    public sealed class SettingsScreenView : ToolkitScreenView
+    public sealed class SettingsScreenView : ToolkitScreenView, ISceneServiceConsumer
     {
         ISettingsService settings;
+        UIManager ui;
         bool suppressCallbacks;
+
+        public void Configure(SceneServiceBundle services)
+        {
+            settings = services.Settings;
+            ui = services.UI;
+        }
 
         protected override void Bind(VisualElement root)
         {
             // The screen starts hidden; UIManager.PushAsync removes this class via ShowAsync.
             Root?.AddToClassList("screen-hidden");
 
-            if (AppBootstrap.Instance != null)
-                AppBootstrap.Instance.Services.TryGet<ISettingsService>(out settings);
-
             if (settings == null)
-                Debug.LogError("[SettingsScreenView] ISettingsService is not registered.", this);
+                Debug.LogError("[SettingsScreenView] ISettingsService was not injected.", this);
 
             Toggle hapticOnly = Find<Toggle>("HapticOnly");
             Toggle highContrast = Find<Toggle>("HighContrast");
@@ -55,11 +59,7 @@ namespace BlindDelivery.Gameplay.UI
             {
                 close.clicked += () =>
                 {
-                    if (AppBootstrap.Instance != null &&
-                        AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-                    {
-                        _ = ui.CloseTopAsync();
-                    }
+                    if (ui != null) _ = ui.CloseOverlayAsync();
                 };
             }
 

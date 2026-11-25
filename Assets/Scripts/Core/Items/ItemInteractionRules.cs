@@ -46,20 +46,18 @@ namespace BlindDelivery.Core.Items
 
         /// <summary>True when the deliveryman's feet reach the thin spring pad's centre.</summary>
         public static bool ReachedSpringCenter(
-            float itemCenterX, float itemMinY, float itemMaxY,
-            float feetX, float feetY, float centerReach, float topBand)
+            InteractionFootprint pad, float feetX, float feetY, float centerReach, float topBand)
         {
-            if (Math.Abs(feetX - itemCenterX) > centerReach) return false;
-            return feetY <= itemMaxY + topBand && feetY >= itemMinY - topBand * 2f;
+            if (Math.Abs(feetX - pad.CenterX) > centerReach) return false;
+            return feetY <= pad.MaxY + topBand && feetY >= pad.MinY - topBand * 2f;
         }
 
         /// <summary>True when the deliveryman's feet are on top of a guidance object.</summary>
         public static bool TouchesTop(
-            float itemCenterX, float itemHalfWidth, float itemMaxY,
-            float feetX, float feetY, float horizontalReach, float topBand)
+            InteractionFootprint item, float feetX, float feetY, float horizontalReach, float topBand)
         {
-            if (Math.Abs(feetX - itemCenterX) > itemHalfWidth + horizontalReach) return false;
-            return feetY <= itemMaxY + topBand && feetY >= itemMaxY - topBand * 2f;
+            if (Math.Abs(feetX - item.CenterX) > item.HalfWidth + horizontalReach) return false;
+            return feetY <= item.MaxY + topBand && feetY >= item.MaxY - topBand * 2f;
         }
     }
 }

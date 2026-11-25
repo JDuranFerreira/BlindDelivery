@@ -75,11 +75,85 @@
     pointer-events: auto;
 }
 
+/* The HUD's two icon buttons sit in the lower-right corner, away from the toolbar. */
+.action-bar.hud-actions {
+    right: 10px;
+    justify-content: flex-end;
+}
+
 .action-bar .hud-button {
     min-width: 76px;
     height: 32px;
     margin: 0 5px;
     font-size: 11px;
+}
+
+/* Icon-only buttons are small circles; the glyphs are pure USS, no sprite asset needed. */
+.action-bar .square-button {
+    min-width: 0;
+    width: 30px;
+    height: 30px;
+    margin: 0 3px;
+    padding: 0;
+    border-radius: 15px;
+    align-items: center;
+    justify-content: center;
+}
+
+.square-button .shop-glyph,
+.square-button .reset-glyph {
+    pointer-events: none;
+}
+
+.shop-glyph {
+    position: relative;
+    width: 20px;
+    height: 18px;
+}
+
+.shop-glyph-handle {
+    position: absolute;
+    top: 0;
+    left: 5px;
+    width: 8px;
+    height: 8px;
+    border-width: 2px;
+    border-color: rgb(240, 198, 116);
+    border-radius: 6px;
+}
+
+.shop-glyph-bag {
+    position: absolute;
+    bottom: 0;
+    left: 1px;
+    width: 18px;
+    height: 13px;
+    background-color: rgb(240, 198, 116);
+    border-radius: 2px;
+}
+
+.reset-glyph {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    border-width: 2px;
+    border-color: rgb(220, 230, 242);
+    border-top-color: transparent;
+    border-radius: 10px;
+}
+
+.reset-glyph-arrow {
+    position: absolute;
+    top: -4px;
+    right: -2px;
+    width: 0;
+    height: 0;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-bottom-width: 5px;
+    border-left-color: transparent;
+    border-right-color: transparent;
+    border-bottom-color: rgb(220, 230, 242);
 }
 
 /* Accessibility: applied as classes on the UIDocument root by AccessibilityPresenter. */

@@ -7,7 +7,7 @@ namespace BlindDelivery.Gameplay.Movement
     /// Renders the deliveryman's facing direction. The state machine owns the logical facing;
     /// this view only mirrors the sprite, so visuals never drive gameplay rules.
     /// </summary>
-    [RequireComponent(typeof(SpriteRenderer))]
+    [RequireComponent(typeof(SpriteRenderer), typeof(Animator))]
     public sealed class DeliverymanView : MonoBehaviour
     {
         [SerializeField] SpriteRenderer spriteRenderer;
@@ -19,29 +19,24 @@ namespace BlindDelivery.Gameplay.Movement
         {
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             animator = GetComponent<Animator>();
+        }
 
-            SimulationRunner runner = FindAnyObjectByType<SimulationRunner>();
-            if (runner != null) stateProvider = runner.Machine;
+        public void Configure(IMovementStateProvider provider)
+        {
+            stateProvider = provider;
         }
 
         void LateUpdate()
         {
-            // The runner may finish initializing after the deliveryman is spawned.
-            if (stateProvider == null)
-            {
-                SimulationRunner runner = FindAnyObjectByType<SimulationRunner>();
-                if (runner != null) stateProvider = runner.Machine;
-            }
-
             if (stateProvider != null && spriteRenderer != null)
             {
                 spriteRenderer.flipX = stateProvider.Facing < 0;
             }
 
-            // Idle is the default; only a walking courier plays the walk cycle.
+            // The mapping is a Core rule; this view only forwards it to the Animator.
             if (animator != null && stateProvider != null)
             {
-                animator.SetBool("Walking", stateProvider.State == MovementState.Walking);
+                animator.SetBool("Walking", DeliverymanAnimationRules.WalkCycle(stateProvider.State));
             }
         }
     }

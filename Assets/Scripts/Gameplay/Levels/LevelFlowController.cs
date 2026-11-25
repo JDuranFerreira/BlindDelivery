@@ -6,6 +6,7 @@ using BlindDelivery.Core.UI;
 using BlindDelivery.Core.Upgrades;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Movement;
+using BlindDelivery.Gameplay.UI;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -18,15 +19,28 @@ namespace BlindDelivery.Gameplay.Levels
     /// Core; this component only adapts them to the scene and the UI service.
     /// </summary>
     [DisallowMultipleComponent]
-    public sealed class LevelFlowController : MonoBehaviour, IResultState
+    public sealed class LevelFlowController : MonoBehaviour, IResultState, ISceneServiceConsumer
     {
         [SerializeField] SimulationRunner runner;
         [SerializeField] ItemPlacementController items;
-        [SerializeField] string resultScreenId = "Result";
+        [SerializeField] string resultScreenId = ScreenIds.Result;
+
+        UIManager ui;
+        ISaveService save;
+        IUpgradeService upgrades;
+        ISceneLoader scenes;
 
         Level level;
 
         const string ResultsKey = "level_results";
+
+        public void Configure(SceneServiceBundle services)
+        {
+            ui = services.UI;
+            save = services.Save;
+            upgrades = services.Upgrades;
+            scenes = services.Scenes;
+        }
 
         public bool HasResult { get; private set; }
 
@@ -83,10 +97,9 @@ namespace BlindDelivery.Gameplay.Levels
             ElapsedSeconds = runner != null ? runner.RunSeconds : 0f;
             _ = PersistResultAsync();
 
-            if (AppBootstrap.Instance == null ||
-                !AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
+            if (ui == null)
             {
-                Debug.LogError("[LevelFlowController] UIManager is not registered; cannot show the result screen.", this);
+                Debug.LogError("[LevelFlowController] UIManager was not injected; cannot show the result screen.", this);
                 return;
             }
 
@@ -95,11 +108,7 @@ namespace BlindDelivery.Gameplay.Levels
 
         async System.Threading.Tasks.Task PersistResultAsync()
         {
-            if (AppBootstrap.Instance == null ||
-                !AppBootstrap.Instance.Services.TryGet<ISaveService>(out ISaveService save))
-            {
-                return;
-            }
+            if (save == null) return;
 
             string levelId = LevelId;
             var results = await save.LoadAsync<LevelResultsData>(ResultsKey);
@@ -108,8 +117,7 @@ namespace BlindDelivery.Gameplay.Levels
             await save.SaveAsync(ResultsKey, results);
 
             // One-time completion reward. The service tracks paid levels, so replays grant nothing.
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<IUpgradeService>(out IUpgradeService upgrades))
+            if (upgrades != null)
             {
                 await upgrades.RecordCompletionAsync(
                     levelId, stars, ElapsedSeconds, UpgradeCatalog.CreditsPerLevel);
@@ -129,10 +137,9 @@ namespace BlindDelivery.Gameplay.Levels
             }
 
             string scene = SceneManager.GetActiveScene().name;
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
+            if (scenes != null)
             {
-                _ = loader.LoadAsync(scene);
+                _ = scenes.LoadAsync(scene);
                 return;
             }
 

@@ -5,15 +5,13 @@ using UnityEngine;
 namespace BlindDelivery.Gameplay.Crates
 {
     /// <summary>
-    /// Visual for one crate knocked off the stack: falls intact, then swaps to the cracked sprite
-    /// the moment it touches level geometry. Pure rules decide the landing; this component only
-    /// moves the transform and changes the sprite. It deliberately has no CoreBody2D — a dropped
-    /// crate must not become a solid for the deliveryman's movement sensor.
+    /// Visual for one crate knocked off the stack: it falls intact and stays intact on landing.
+    /// Pure rules decide the landing; this component only moves the transform. It deliberately has
+    /// no CoreBody2D — a dropped crate must not become a solid for the deliveryman's sensor.
     /// </summary>
     public sealed class DroppedCrate : MonoBehaviour
     {
         SpriteRenderer renderer;
-        Sprite crackedSprite;
         ILevelGeometry solids;
         float gravity;
         float probeSkin;
@@ -23,9 +21,8 @@ namespace BlindDelivery.Gameplay.Crates
 
         public bool Landed => landed;
 
-        public void Initialize(Sprite crackedSprite, ILevelGeometry solids, float gravity, float probeSkin)
+        public void Initialize(ILevelGeometry solids, float gravity, float probeSkin)
         {
-            this.crackedSprite = crackedSprite;
             this.solids = solids;
             this.gravity = gravity;
             this.probeSkin = probeSkin;
@@ -53,7 +50,6 @@ namespace BlindDelivery.Gameplay.Crates
             if (!CrateFallRules.HasLanded(solidBelow, velocity <= 0f)) return false;
 
             landed = true;
-            if (renderer != null && crackedSprite != null) renderer.sprite = crackedSprite;
             return true;
         }
     }

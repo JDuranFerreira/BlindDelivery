@@ -3,10 +3,12 @@ using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Crates;
 using BlindDelivery.Core.Levels;
 using BlindDelivery.Core.Movement;
+using BlindDelivery.Core.Run;
 using BlindDelivery.Core.Scoring;
 using BlindDelivery.Gameplay.Balance;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Levels;
+using BlindDelivery.Gameplay.UI;
 using Unity.U2D.Physics;
 using UnityEngine;
 
@@ -19,7 +21,7 @@ namespace BlindDelivery.Gameplay.Movement
     /// </summary>
     [DisallowMultipleComponent]
     [DefaultExecutionOrder(100)]
-    public sealed class SimulationRunner : MonoBehaviour
+    public sealed class SimulationRunner : MonoBehaviour, ISceneServiceConsumer
     {
         [SerializeField] GameBalanceAsset balance;
         [SerializeField] Level level;
@@ -36,14 +38,15 @@ namespace BlindDelivery.Gameplay.Movement
         PhysicsWorld world;
         PhysicsWorld.SimulationType previousSimulationType;
         float fixedStep;
-        float accumulator;
         bool worldReady;
-        int safeFallHeightCells;
-        float prepRemaining;
-        float prepDuration;
-        bool runEnded;
-        bool timerStarted;
-        readonly RunTimer timer = new RunTimer();
+        RunContext run;
+        SceneServiceBundle services;
+
+        public void Configure(SceneServiceBundle bundle)
+        {
+            services = bundle;
+            if (run != null) services?.Runs.Set(run);
+        }
 
         /// <summary>Raised once when the courier reaches point B with at least one crate.</summary>
         public event Action RunDelivered;
@@ -59,26 +62,29 @@ namespace BlindDelivery.Gameplay.Movement
 
         public DeliverymanStateMachine Machine => machine;
 
-        /// <summary>True while the prep countdown is running; the courier waits at A and the player may place items.</summary>
-        public bool IsPreparing => prepRemaining > 0f;
+        /// <summary>The run module; consumers read its snapshot instead of polling this adapter.</summary>
+        public RunContext Context => run;
 
-        public float PrepRemaining => prepRemaining;
+        public bool IsPreparing => run != null && run.Snapshot.IsPreparing;
 
-        public float PrepDuration => prepDuration;
+        public float PrepRemaining => run != null ? run.Snapshot.PrepRemaining : 0f;
+
+        public float PrepDuration => run != null ? run.Snapshot.PrepDuration : 0f;
 
         /// <summary>Elapsed gameplay time, shown on the result screen (GDD §5).</summary>
-        public float RunSeconds => timer.ElapsedSeconds;
+        public float RunSeconds => run != null ? run.Snapshot.ElapsedSeconds : 0f;
 
         /// <summary>Walking speed from this level's data (or GameBalance on legacy scenes).</summary>
-        public float LevelSpeed { get; private set; }
+        public float LevelSpeed => run != null ? run.Snapshot.Speed : 0f;
 
         /// <summary>Crate state for this run; item interactions consume it on unsafe landings.</summary>
-        public CrateStack Crates { get; private set; }
+        public CrateStack Crates => run != null ? run.Crates : null;
 
         /// <summary>Hazard rule (GDD §4): lose one crate without waiting for a landing.</summary>
         public void LoseCrateFromHazard()
         {
-            if (!runEnded) OnFallLanded(safeFallHeightCells + 1f);
+            if (run != null && !run.Snapshot.HasEnded)
+                OnFallLanded(run.Snapshot.SafeFallHeightCells + 1f);
         }
 
         /// <summary>Hazard rule (GDD §4): a lethal object ends the run immediately.</summary>
@@ -116,18 +122,10 @@ namespace BlindDelivery.Gameplay.Movement
 
             GameBalance data = balance.ToGameBalance();
             LevelConfig levelConfig = level != null && level.Data != null ? level.Data.ToLevelConfig() : null;
-            LevelSpeed = levelConfig != null ? levelConfig.DeliverymanSpeed : data.DeliverymanSpeed;
+            float speed = levelConfig != null ? levelConfig.DeliverymanSpeed : data.DeliverymanSpeed;
             fixedStep = data.FixedStepSeconds;
-            safeFallHeightCells = data.SafeFallHeightCells;
             // Legacy scenes without LevelData keep the old immediate-walk behaviour.
-            prepDuration = levelConfig != null ? levelConfig.PrepCountdownSeconds : 0f;
-            prepRemaining = prepDuration;
-            runEnded = false;
-            timerStarted = false;
-            timer.Stop();
-            geometry.Rebuild();
-            machine = new DeliverymanStateMachine(LevelSpeed);
-            machine.FallLanded += OnFallLanded;
+            float prepSeconds = levelConfig != null ? levelConfig.PrepCountdownSeconds : 0f;
             int crateCount = data.BaseCrateCount;
             if (BlindDelivery.Gameplay.AppBootstrap.Instance != null &&
                 BlindDelivery.Gameplay.AppBootstrap.Instance.Services.TryGet<BlindDelivery.Core.Upgrades.IUpgradeService>(out var upgrades))
@@ -136,7 +134,14 @@ namespace BlindDelivery.Gameplay.Movement
                 if (boxLevel == 1) crateCount = Mathf.Min(data.MaxCrateCount, 4);
                 else if (boxLevel >= 2) crateCount = data.MaxCrateCount;
             }
-            Crates = new CrateStack(crateCount);
+
+            run = new RunContext();
+            run.Begin(new RunConfig(speed, prepSeconds, data.SafeFallHeightCells, crateCount));
+            services?.Runs.Set(run);
+            geometry.Rebuild();
+            machine = new DeliverymanStateMachine(deliverymanMotor, speed);
+            machine.FallLanded += OnFallLanded;
+            deliverymanMotor.GetComponent<DeliverymanView>()?.Configure(machine);
 
             if (interactions == null) interactions = FindAnyObjectByType<ItemInteractionSystem>();
             if (itemController == null) itemController = FindAnyObjectByType<ItemPlacementController>();
@@ -153,12 +158,8 @@ namespace BlindDelivery.Gameplay.Movement
         void Update()
         {
             if (!worldReady && !TryInitialize()) return;
-            accumulator += Mathf.Min(Time.deltaTime, maxCatchUpSeconds);
-            while (accumulator >= fixedStep)
-            {
-                Step(fixedStep);
-                accumulator -= fixedStep;
-            }
+            int steps = run.AdvanceClock(Time.deltaTime, fixedStep, maxCatchUpSeconds);
+            for (int i = 0; i < steps; i++) Step(fixedStep);
         }
 
         void Step(float deltaTime)
@@ -168,27 +169,22 @@ namespace BlindDelivery.Gameplay.Movement
 
             deliverymanMotor.ReadPosition(out float x, out float y);
 
-            if (!runEnded && prepRemaining <= 0f &&
+            if (!run.Snapshot.HasEnded && !run.Snapshot.IsPreparing &&
                 CrateFallRules.IsOutOfWorld(y, geometry.LevelBounds.min.y, fallOutMargin))
             {
                 // GDD §3: any fall past the safe height loses a crate — including a fall into the
                 // void, where the state machine never raises FallLanded. A forced over-limit value
                 // reuses the same crate-loss rule and event as an ordinary landing.
-                OnFallLanded(safeFallHeightCells + 1f);
+                OnFallLanded(run.Snapshot.SafeFallHeightCells + 1f);
                 EndRun(delivered: false);
                 return;
             }
 
-            if (!runEnded && prepRemaining > 0f)
+            if (run.Snapshot.IsPreparing)
             {
                 // GDD §2: the player may place items during prep, but the courier waits at A.
                 // Holding zero velocity every step also stops the Core body drifting under gravity.
-                prepRemaining = Mathf.Max(0f, prepRemaining - deltaTime);
-                if (prepRemaining <= 0f && !timerStarted)
-                {
-                    timer.Start();
-                    timerStarted = true;
-                }
+                run.StartStep(deltaTime);
                 deliverymanMotor.SetVelocity(0f, 0f);
                 world.Simulate(deltaTime);
                 itemController?.StepItems(deltaTime);
@@ -197,7 +193,7 @@ namespace BlindDelivery.Gameplay.Movement
                 return;
             }
 
-            if (runEnded)
+            if (run.Snapshot.HasEnded)
             {
                 // The result screen is up: let placed items settle but freeze the courier.
                 world.Simulate(deltaTime);
@@ -205,18 +201,11 @@ namespace BlindDelivery.Gameplay.Movement
                 return;
             }
 
-            if (!timerStarted)
-            {
-                // Legacy scenes with no prep countdown start counting on the first active step.
-                timer.Start();
-                timerStarted = true;
-            }
-            timer.Step(deltaTime);
-
+            run.StartStep(deltaTime);
             interactions?.BeforeTick(deltaTime, x, y);
             Stepped?.Invoke(deltaTime);
             MovementSensorResult reading = sensor.Scan(x, y, machine.Facing);
-            machine.Tick(deltaTime, reading, deliverymanMotor);
+            machine.Tick(deltaTime, reading);
 
             world.Simulate(deltaTime);
             itemController?.StepItems(deltaTime);
@@ -229,7 +218,7 @@ namespace BlindDelivery.Gameplay.Movement
                 : new Vector2(x, y);
             if (Vector2.Distance(new Vector2(x, y), end) <= deliveryRadius)
             {
-                machine.Deliver(deliverymanMotor);
+                machine.Deliver();
                 EndRun(delivered: true);
             }
         }
@@ -242,18 +231,19 @@ namespace BlindDelivery.Gameplay.Movement
 
         void EndRun(bool delivered)
         {
-            if (runEnded) return;
-            runEnded = true;
-            timer.Stop();
+            if (run == null || run.Snapshot.HasEnded) return;
+            run.EndRun(delivered);
             if (delivered) RunDelivered?.Invoke();
             else RunFailed?.Invoke();
         }
 
         void OnFallLanded(float fallCells)
         {
+            if (run == null) return;
+
             GuidanceItem cushion = null;
             bool cushioned = interactions != null && interactions.IsCushionedLanding(out cushion);
-            bool lost = Crates != null && Crates.ApplyFall(fallCells, safeFallHeightCells, cushioned);
+            bool lost = run.ApplyFall(fallCells, cushioned);
             if (lost)
             {
                 deliverymanMotor.ReadPosition(out float x, out float y);
@@ -261,7 +251,7 @@ namespace BlindDelivery.Gameplay.Movement
             }
 
             if (cushioned && cushion != null) cushion.GetComponent<CardboxDestroyEffect>()?.Play();
-            if (Crates != null && Crates.Count == 0) EndRun(delivered: false);
+            if (run.Crates.Count == 0) EndRun(delivered: false);
         }
 
         void OnDisable()

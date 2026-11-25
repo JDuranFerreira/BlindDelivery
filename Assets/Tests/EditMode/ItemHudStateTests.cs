@@ -1,4 +1,5 @@
 using System.Reflection;
+using BlindDelivery.Core.Run;
 using BlindDelivery.Gameplay.Movement;
 using BlindDelivery.Gameplay.UI;
 using NUnit.Framework;
@@ -24,13 +25,15 @@ namespace BlindDelivery.Tests.EditMode
             hudObject = new GameObject("HUD");
             ItemHudState hud = hudObject.AddComponent<ItemHudState>();
 
-            runnerObject = new GameObject("Runner");
-            SimulationRunner runner = runnerObject.AddComponent<SimulationRunner>();
-            SetField(runner, "prepRemaining", 2.5f);
+            var provider = new RunContextProvider();
+            var run = new RunContext();
+            run.Begin(new RunConfig(2.5f, 2.5f, 3, 3));
+            provider.Set(run);
+            SetField(hud, "runs", provider);
 
             Invoke(hud, "Awake");
 
-            Assert.That(hud.IsPreparing, Is.True, "The HUD must find the runner without a serialized reference.");
+            Assert.That(hud.IsPreparing, Is.True, "The HUD reads prep state from the run snapshot.");
             Assert.That(hud.PrepRemainingSeconds, Is.EqualTo(2.5f).Within(0.001f));
         }
 

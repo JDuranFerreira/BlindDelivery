@@ -4,6 +4,7 @@ using System.Reflection;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Items;
 using BlindDelivery.Core.Movement;
+using BlindDelivery.Core.Run;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Movement;
 using NUnit.Framework;
@@ -22,11 +23,14 @@ namespace BlindDelivery.Tests.EditMode
         {
             root = new GameObject("InteractionTest");
             runner = root.AddComponent<SimulationRunner>();
-            SetField(runner, "machine", new DeliverymanStateMachine(2.5f));
+            var run = new RunContext();
+            run.Begin(new RunConfig(2.5f, 0f, 3, 3));
+            SetField(runner, "run", run);
+            CoreMotor motor = new GameObject("Courier").AddComponent<CoreMotor>();
+            SetField(runner, "machine", new DeliverymanStateMachine(motor, 2.5f));
 
             interactions = root.AddComponent<ItemInteractionSystem>();
             ItemPlacementController controller = root.AddComponent<ItemPlacementController>();
-            CoreMotor motor = new GameObject("Courier").AddComponent<CoreMotor>();
             motor.transform.position = Vector3.zero;
 
             SetField(interactions, "balance", new GameBalance());

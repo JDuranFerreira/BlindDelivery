@@ -6,8 +6,8 @@ namespace BlindDelivery.Gameplay.Crates
 {
     /// <summary>
     /// Turns a crate loss into a visible event (GDD §3): the courier drops an intact crate, which
-    /// falls until it touches the floor and then shows the cracked crate sprite. Crate counts and
-    /// loss rules stay in Core; this is only their presentation.
+    /// falls until it touches the floor and then rests there intact. Crate counts and loss rules
+    /// stay in Core; this is only their presentation.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrateVisualSystem : MonoBehaviour
@@ -15,14 +15,12 @@ namespace BlindDelivery.Gameplay.Crates
         [SerializeField] SimulationRunner runner;
         [SerializeField] RectLevelGeometry geometry;
         [SerializeField] GameObject intactPrefab;
-        [SerializeField] GameObject crackedPrefab;
         [SerializeField, Min(0f)] float spawnHeightAboveCourier = 0.6f;
         [SerializeField, Min(0f)] float gravity = 9.81f;
         [SerializeField, Min(0f)] float probeSkin = 0.06f;
 
         readonly List<DroppedCrate> falling = new List<DroppedCrate>();
         CrateFactory factory;
-        Sprite crackedSprite;
 
         public IReadOnlyList<DroppedCrate> Falling => falling;
 
@@ -34,11 +32,6 @@ namespace BlindDelivery.Gameplay.Crates
             if (runner != null) runner.CrateLost -= OnCrateLost;
             if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
-            if (crackedPrefab != null)
-            {
-                SpriteRenderer crackedRenderer = crackedPrefab.GetComponent<SpriteRenderer>();
-                crackedSprite = crackedRenderer != null ? crackedRenderer.sprite : null;
-            }
 
             factory = new CrateFactory(intactPrefab);
             if (runner != null) runner.CrateLost += OnCrateLost;
@@ -59,7 +52,7 @@ namespace BlindDelivery.Gameplay.Crates
             if (instance == null) return;
 
             DroppedCrate drop = instance.AddComponent<DroppedCrate>();
-            drop.Initialize(crackedSprite, geometry, gravity, probeSkin);
+            drop.Initialize(geometry, gravity, probeSkin);
             falling.Add(drop);
         }
 

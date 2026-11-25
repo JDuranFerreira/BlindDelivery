@@ -23,12 +23,12 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void ApplySlow_WhileWalking_ReducesSpeed()
         {
-            var machine = new DeliverymanStateMachine(2f);
             var motor = new FakeMotor();
-            machine.Tick(0.02f, Grounded, motor);
+            var machine = new DeliverymanStateMachine(motor, 2f);
+            machine.Tick(0.02f, Grounded);
 
             machine.ApplySlow(0.5f, 1f);
-            machine.Tick(0.02f, Grounded, motor);
+            machine.Tick(0.02f, Grounded);
 
             Assert.That(machine.State, Is.EqualTo(MovementState.Slowed));
             Assert.That(motor.Vx, Is.EqualTo(1f));
@@ -37,12 +37,12 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void Slow_ExpiresBackToWalkingAtFullSpeed()
         {
-            var machine = new DeliverymanStateMachine(2f);
             var motor = new FakeMotor();
-            machine.Tick(0.02f, Grounded, motor);
+            var machine = new DeliverymanStateMachine(motor, 2f);
+            machine.Tick(0.02f, Grounded);
             machine.ApplySlow(0.5f, 0.05f);
 
-            for (int i = 0; i < 4; i++) machine.Tick(0.02f, Grounded, motor);
+            for (int i = 0; i < 4; i++) machine.Tick(0.02f, Grounded);
 
             Assert.That(machine.State, Is.EqualTo(MovementState.Walking));
             Assert.That(motor.Vx, Is.EqualTo(2f));
@@ -51,7 +51,8 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void Slow_IsIgnoredBeforeWalking()
         {
-            var machine = new DeliverymanStateMachine(2f);
+            var motor = new FakeMotor();
+            var machine = new DeliverymanStateMachine(motor, 2f);
             machine.ApplySlow(0.5f, 1f);
             Assert.That(machine.State, Is.EqualTo(MovementState.Idle));
         }
@@ -59,9 +60,9 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void Slow_IsIgnoredAfterDelivery()
         {
-            var machine = new DeliverymanStateMachine(2f);
             var motor = new FakeMotor();
-            machine.Deliver(motor);
+            var machine = new DeliverymanStateMachine(motor, 2f);
+            machine.Deliver();
             machine.ApplySlow(0.5f, 1f);
             Assert.That(machine.State, Is.EqualTo(MovementState.Delivered));
         }
@@ -69,7 +70,8 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void InvalidFactor_IsRejected()
         {
-            var machine = new DeliverymanStateMachine(2f);
+            var motor = new FakeMotor();
+            var machine = new DeliverymanStateMachine(motor, 2f);
             Assert.Throws<ArgumentOutOfRangeException>(() => machine.ApplySlow(0f, 1f));
             Assert.Throws<ArgumentOutOfRangeException>(() => machine.ApplySlow(0.5f, 0f));
             // Factors above 1 are valid speed-ups (Oil); they no longer throw.

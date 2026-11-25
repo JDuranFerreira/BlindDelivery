@@ -4,7 +4,8 @@
     "references": [
         "BlindDelivery.Core",
         "BlindDelivery.Services",
-        "BlindDelivery.Gameplay"
+        "BlindDelivery.Gameplay",
+        "Unity.Pipeline.Attributes"
     ],
     "includePlatforms": [
         "Editor"

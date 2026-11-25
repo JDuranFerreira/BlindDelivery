@@ -1,4 +1,5 @@
 using BlindDelivery.Core.Scenes;
+using BlindDelivery.Core.UI;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -9,15 +10,20 @@ namespace BlindDelivery.Gameplay.UI
     /// Main menu screen. Settings lives here (not in the gameplay HUD), so the in-game action bar
     /// stays focused on tools and the shop. Play hands over to the Gameplay host scene.
     /// </summary>
-    public sealed class MainMenuView : ToolkitScreenView
+    public sealed class MainMenuView : ToolkitScreenView, ISceneServiceConsumer
     {
+        UIManager ui;
+        ISceneLoader scenes;
+
+        public void Configure(SceneServiceBundle services)
+        {
+            ui = services.UI;
+            scenes = services.Scenes;
+        }
+
         void Start()
         {
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-            {
-                _ = ui.SetRootAsync(ScreenId);
-            }
+            if (ui != null) _ = ui.SetRootAsync(ScreenId);
         }
 
         protected override void Bind(VisualElement root)
@@ -31,20 +37,12 @@ namespace BlindDelivery.Gameplay.UI
 
         void StartGame()
         {
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out ISceneLoader loader))
-            {
-                _ = loader.LoadAsync("Gameplay");
-            }
+            if (scenes != null) _ = scenes.LoadAsync("Gameplay");
         }
 
         void OpenSettings()
         {
-            if (AppBootstrap.Instance != null &&
-                AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-            {
-                _ = ui.PushAsync("Settings");
-            }
+            if (ui != null) _ = ui.PushAsync(ScreenIds.Settings);
         }
     }
 }

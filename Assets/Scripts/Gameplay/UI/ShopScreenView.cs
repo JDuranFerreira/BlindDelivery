@@ -11,24 +11,30 @@ namespace BlindDelivery.Gameplay.UI
     /// Shop screen: lists the GDD §7 catalog from data, shows the live star gate and credit cost,
     /// and delegates each purchase to IUpgradeService. The view holds no progression state.
     /// </summary>
-    public sealed class ShopScreenView : ToolkitScreenView
+    public sealed class ShopScreenView : ToolkitScreenView, ISceneServiceConsumer
     {
         IUpgradeService upgrades;
+        UIManager ui;
+        bool bound;
         Label creditsLabel;
         Label starsLabel;
         readonly VisualElement[] rows = new VisualElement[UpgradeCatalog.All.Length];
         readonly Label[] infoLabels = new Label[UpgradeCatalog.All.Length];
         readonly Button[] buyButtons = new Button[UpgradeCatalog.All.Length];
 
+        public void Configure(SceneServiceBundle services)
+        {
+            upgrades = services.Upgrades;
+            ui = services.UI;
+            if (bound) Refresh();
+        }
+
         protected override void Bind(VisualElement root)
         {
             Root?.AddToClassList("screen-hidden");
 
-            if (AppBootstrap.Instance != null)
-                AppBootstrap.Instance.Services.TryGet<IUpgradeService>(out upgrades);
-
             if (upgrades == null)
-                Debug.LogError("[ShopScreenView] IUpgradeService is not registered.", this);
+                Debug.LogError("[ShopScreenView] IUpgradeService was not injected.", this);
 
             creditsLabel = Find<Label>("Credits");
             starsLabel = Find<Label>("Stars");
@@ -69,14 +75,11 @@ namespace BlindDelivery.Gameplay.UI
             {
                 close.clicked += () =>
                 {
-                    if (AppBootstrap.Instance != null &&
-                        AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-                    {
-                        _ = ui.CloseTopAsync();
-                    }
+                    if (ui != null) _ = ui.CloseOverlayAsync();
                 };
             }
 
+            bound = true;
             Refresh();
         }
 

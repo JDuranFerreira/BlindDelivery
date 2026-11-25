@@ -52,17 +52,29 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void ReachedSpringCenter_TrueOverPad_IgnoreOutsideXAndBelow()
         {
-            Assert.IsTrue(ItemInteractionRules.ReachedSpringCenter(2f, 0f, 0.2f, 2.05f, 0.15f, 0.2f, 0.25f));
-            Assert.IsFalse(ItemInteractionRules.ReachedSpringCenter(2f, 0f, 0.2f, 2.6f, 0.15f, 0.2f, 0.25f));
-            Assert.IsFalse(ItemInteractionRules.ReachedSpringCenter(2f, 0f, 0.2f, 2f, -0.6f, 0.2f, 0.25f));
+            var pad = new InteractionFootprint(2f, 0.1f, 0f, 0.2f);
+            Assert.IsTrue(ItemInteractionRules.ReachedSpringCenter(pad, 2.05f, 0.15f, 0.2f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.ReachedSpringCenter(pad, 2.6f, 0.15f, 0.2f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.ReachedSpringCenter(pad, 2f, -0.6f, 0.2f, 0.25f));
+        }
+
+        [Test]
+        public void ReachedSpringCenter_ThinPadBounds_IgnorePointAboveTheArt()
+        {
+            // A pad's sprite reaches y=1.0 but its trigger shape ends at y=0.2. A courier whose
+            // feet are at 0.7 is nowhere near the visible trigger and must not be launched.
+            var pad = new InteractionFootprint(2f, 0.1f, 0f, 0.2f);
+            Assert.IsFalse(ItemInteractionRules.ReachedSpringCenter(pad, 2f, 0.7f, 0.2f, 0.25f));
+            Assert.IsTrue(ItemInteractionRules.ReachedSpringCenter(pad, 2f, 0.05f, 0.2f, 0.25f));
         }
 
         [Test]
         public void TouchesTop_TrueJustAboveCushion_FalseFarBelow()
         {
-            Assert.IsTrue(ItemInteractionRules.TouchesTop(2f, 0.5f, 0.4f, 2.2f, 0.45f, 0.6f, 0.25f));
-            Assert.IsFalse(ItemInteractionRules.TouchesTop(2f, 0.5f, 0.4f, 3.5f, 0.45f, 0.6f, 0.25f));
-            Assert.IsFalse(ItemInteractionRules.TouchesTop(2f, 0.5f, 0.4f, 2f, -0.5f, 0.6f, 0.25f));
+            var box = new InteractionFootprint(2f, 0.5f, 0f, 0.4f);
+            Assert.IsTrue(ItemInteractionRules.TouchesTop(box, 2.2f, 0.45f, 0.6f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.TouchesTop(box, 3.5f, 0.45f, 0.6f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.TouchesTop(box, 2f, -0.5f, 0.6f, 0.25f));
         }
 
         [Test]

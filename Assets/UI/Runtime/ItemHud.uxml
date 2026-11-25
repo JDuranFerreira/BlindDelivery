@@ -26,8 +26,9 @@
                 <ui:Button name="Tool5" class="hud-button tool-button"><ui:Image name="ToolIcon5" class="tool-icon" /><ui:VisualElement name="ToolCooldown5" class="tool-cooldown" /></ui:Button>
                 <ui:Label name="Hint" text="Tap a tool, then the map. Drag to move. Reach the door." class="hud-caption hint" />
             </ui:VisualElement>
-            <ui:VisualElement name="ActionBar" class="action-bar">
-                <ui:Button name="ShopButton" text="SHOP" class="hud-button" />
+            <ui:VisualElement name="ActionBar" class="action-bar hud-actions">
+                <ui:Button name="ResetButton" class="hud-button square-button reset-button"><ui:VisualElement class="reset-glyph"><ui:VisualElement class="reset-glyph-arrow" /></ui:VisualElement></ui:Button>
+                <ui:Button name="ShopButton" class="hud-button square-button shop-button"><ui:VisualElement class="shop-glyph"><ui:VisualElement class="shop-glyph-handle" /><ui:VisualElement class="shop-glyph-bag" /></ui:VisualElement></ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

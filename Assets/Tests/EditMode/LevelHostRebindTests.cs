@@ -1,4 +1,5 @@
 using System.Reflection;
+using BlindDelivery.Core.Run;
 using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Levels;
@@ -29,12 +30,17 @@ namespace BlindDelivery.Tests.EditMode
         [Test]
         public void BindHostSystems_RebindsPersistentSystemsToTheCurrentRunner()
         {
+            var provider = new RunContextProvider();
+            var bundle = new SceneServiceBundle(null, null, null, null, null, null, null, provider);
+
             hostObject = new GameObject("Host");
             LevelHost host = hostObject.AddComponent<LevelHost>();
+            host.Configure(bundle);
             Invoke(host, "Awake");
 
             systemsObject = new GameObject("HostSystems");
             ItemHudState hud = systemsObject.AddComponent<ItemHudState>();
+            hud.Configure(bundle);
             systemsObject.AddComponent<SensorySystem>();
             systemsObject.AddComponent<CrateVisualSystem>();
             systemsObject.AddComponent<ItemPlacementController>();
@@ -48,7 +54,7 @@ namespace BlindDelivery.Tests.EditMode
             SimulationRunner firstRunner = UnityEngine.Object.FindAnyObjectByType<SimulationRunner>();
             Assert.That(firstRunner, Is.Not.Null, "The host should have loaded its start level.");
             oldLevel = firstRunner.transform.root.gameObject;
-            Assert.That(ReadRunner(hud), Is.SameAs(firstRunner), "The HUD binds on first load.");
+            Assert.That(ReadRuns(hud), Is.SameAs(provider), "The HUD shares the run provider on first load.");
 
             // Simulate the level swap: old level destroyed, replacement instantiated. The production
             // path awaits a frame here; EditMode has no player loop, so drive it synchronously.
@@ -56,8 +62,13 @@ namespace BlindDelivery.Tests.EditMode
             GameObject prefab = Resources.Load<GameObject>(LevelHost.LevelsResourceFolder + "Tutorial02");
             Assert.That(prefab, Is.Not.Null);
             newLevel = UnityEngine.Object.Instantiate(prefab);
+            typeof(LevelHost).GetField("current", BindingFlags.Instance | BindingFlags.NonPublic)
+                ?.SetValue(host, newLevel);
+            Invoke(host, "ComposeLevelInstance");
             SimulationRunner newRunner = UnityEngine.Object.FindAnyObjectByType<SimulationRunner>();
             Assert.That(newRunner, Is.Not.SameAs(firstRunner));
+            Assert.That(ReadServices(newRunner), Is.SameAs(bundle),
+                "The new runner receives the same composition bundle after a level swap.");
 
             Invoke(host, "BindHostSystems");
 
@@ -78,11 +89,18 @@ namespace BlindDelivery.Tests.EditMode
             method?.Invoke(target, null);
         }
 
-        static SimulationRunner ReadRunner(object system)
+        static SceneServiceBundle ReadServices(object system)
         {
-            FieldInfo field = system.GetType().GetField("runner",
+            FieldInfo field = system.GetType().GetField("services",
                 BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            return field != null ? (SimulationRunner)field.GetValue(system) : null;
+            return field != null ? (SceneServiceBundle)field.GetValue(system) : null;
+        }
+
+        static RunContextProvider ReadRuns(object system)
+        {
+            FieldInfo field = system.GetType().GetField("runs",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            return field != null ? (RunContextProvider)field.GetValue(system) : null;
         }
     }
 }

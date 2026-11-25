@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using BlindDelivery.Core.UI;
 using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Sensory;
@@ -14,12 +15,14 @@ namespace BlindDelivery.Gameplay.Levels
     /// the result screen step aside — so the swap happens behind a full-screen UI, never on screen.
     /// </summary>
     [DefaultExecutionOrder(-500)]
-    public sealed class LevelHost : MonoBehaviour
+    public sealed class LevelHost : MonoBehaviour, ISceneServiceConsumer
     {
         public const string LevelsResourceFolder = "Levels/";
 
         [SerializeField] string startLevelId = "Tutorial01";
 
+        UIManager ui;
+        SceneServiceBundle services;
         GameObject current;
 
         public static LevelHost Instance { get; private set; }
@@ -28,6 +31,12 @@ namespace BlindDelivery.Gameplay.Levels
         public string CurrentLevelId { get; private set; }
 
         public string NextLevelId => WorldRoute.Next(CurrentLevelId);
+
+        public void Configure(SceneServiceBundle services)
+        {
+            this.services = services;
+            ui = services.UI;
+        }
 
         void Awake()
         {
@@ -71,10 +80,25 @@ namespace BlindDelivery.Gameplay.Levels
 
             current = Instantiate(prefab, transform);
             current.name = levelId;
+            ComposeLevelInstance();
             WorldBackgroundPresenter.Apply(current, levelId);
             BindHostSystems();
             CurrentLevelId = levelId;
             return true;
+        }
+
+        /// <summary>
+        /// The registry composes the host scene before this host loads a level prefab, so consumers
+        /// inside that prefab (e.g. LevelFlowController) must be injected here, at instantiation.
+        /// </summary>
+        void ComposeLevelInstance()
+        {
+            if (services == null || current == null) return;
+            foreach (ISceneServiceConsumer consumer in
+                     current.GetComponentsInChildren<ISceneServiceConsumer>(true))
+            {
+                consumer.Configure(services);
+            }
         }
 
         /// <summary>
@@ -118,15 +142,18 @@ namespace BlindDelivery.Gameplay.Levels
             return true;
         }
 
+        /// <summary>HUD escape hatch: same reload path as Replay, with an observable outcome.</summary>
+        public Task<bool> ResetRunAsync()
+            => string.IsNullOrEmpty(CurrentLevelId)
+                ? Task.FromResult(false)
+                : ReloadAsync();
+
         static async Task DismissResultAsync()
         {
-            if (AppBootstrap.Instance == null ||
-                !AppBootstrap.Instance.Services.TryGet<UIManager>(out UIManager ui))
-            {
-                return;
-            }
+            UIManager ui = LevelHost.Instance?.ui;
+            if (ui == null) return;
 
-            await ui.ResetToRootAsync("ItemHud");
+            await ui.ResetToRootAsync(ScreenIds.ItemHud);
         }
     }
 }

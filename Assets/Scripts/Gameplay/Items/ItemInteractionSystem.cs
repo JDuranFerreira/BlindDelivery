@@ -80,12 +80,12 @@ namespace BlindDelivery.Gameplay.Items
             {
                 if (!item.IsPlaced || !item.IsSettled) continue;
                 int id = item.InstanceId;
-                Bounds pad = item.WorldBounds;
+                Bounds pad = InteractionBounds(item);
 
                 if (item.Type == ItemType.JumpPad)
                 {
                     bool onPad = ItemInteractionRules.ReachedSpringCenter(
-                        pad.center.x, pad.min.y, pad.max.y, x, y - halfHeight, centerReach, topBand);
+                        Footprint(pad), x, y - halfHeight, centerReach, topBand);
                     if (id == latchedPadId)
                     {
                         if (!onPad) latchedPadId = -1;
@@ -95,14 +95,14 @@ namespace BlindDelivery.Gameplay.Items
 
                     float vertical = ItemInteractionRules.LaunchVerticalSpeed(balance);
                     float horizontal = ItemInteractionRules.LaunchHorizontalSpeed(balance, runner.Machine.Facing, runner.LevelSpeed);
-                    runner.Machine.Launch(deliveryman, horizontal, vertical);
+                    runner.Machine.Launch(horizontal, vertical);
                     latchedPadId = id;
                     springCooldown = SpringImpulseCooldown;
                     continue;
                 }
 
                 bool touching = ItemInteractionRules.TouchesTop(
-                    pad.center.x, pad.extents.x, pad.max.y, x, y - halfHeight, horizontalReach, topBand);
+                    Footprint(pad), x, y - halfHeight, horizontalReach, topBand);
                 if (!touching)
                 {
                     latchedSpeed.Remove(id);
@@ -134,7 +134,7 @@ namespace BlindDelivery.Gameplay.Items
                     case ItemType.WindBreak:
                         if (latchedWind.Add(id))
                         {
-                            runner.Machine.Launch(deliveryman, 0f,
+                            runner.Machine.Launch(0f,
                                 ItemInteractionRules.WindLaunchVerticalSpeed(balance));
                         }
                         break;
@@ -151,6 +151,18 @@ namespace BlindDelivery.Gameplay.Items
                 cushion.GetComponent<CardboxDestroyEffect>()?.Play();
         }
 
+        /// <summary>
+        /// Interactions use the thin physics shape, not the sprite bounds: a pad's art includes
+        /// transparent space above the trigger, which would fire the spring while the courier is
+        /// still well above the image.
+        /// </summary>
+        static Bounds InteractionBounds(GuidanceItem item)
+            => item.Body != null ? item.Body.WorldShapeBounds : item.WorldBounds;
+
+        static InteractionFootprint Footprint(Bounds bounds)
+            => new InteractionFootprint(
+                bounds.center.x, bounds.extents.x, bounds.min.y, bounds.max.y);
+
         /// <summary>True when the deliveryman came down on a cardbox, so the drop costs no crate.</summary>
         public bool IsCushionedLanding() => IsCushionedLanding(out _);
 
@@ -165,8 +177,9 @@ namespace BlindDelivery.Gameplay.Items
             {
                 if (item.IsPlaced && item.IsSettled && item.Type == ItemType.Cardbox)
                 {
-                    Bounds box = item.WorldBounds;
-                    if (ItemInteractionRules.TouchesTop(box.center.x, box.extents.x, box.max.y, x, y - halfHeight, horizontalReach, topBand))
+                    Bounds box = InteractionBounds(item);
+                    if (ItemInteractionRules.TouchesTop(
+                            Footprint(box), x, y - halfHeight, horizontalReach, topBand))
                     {
                         cushion = item;
                         return true;

@@ -18,7 +18,7 @@ namespace BlindDelivery.Services.UI
     /// The service stays plain C# (an <see cref="IAppService"/>, not a MonoBehaviour): views are
     /// registered by whatever composes them, popups reach the engine through an
     /// <see cref="IPopupHost"/> the game binds. Android's physical back button is a M4 input
-    /// concern - the hook is <see cref="BackAsync"/>, which the input service will call.
+    /// concern - the hook is <see cref="CloseOverlayAsync"/>, which the input service will call.
     /// </summary>
     public sealed class UIManager : IAppService
     {
@@ -32,10 +32,12 @@ namespace BlindDelivery.Services.UI
 
         public string Name => ServiceName;
 
-        /// <summary>The pure navigation state, exposed read-only for breadcrumbs and tests.</summary>
-        public ScreenStack Stack => screens;
+        /// <summary>Read-only navigation state for callers; mutation stays inside this module.</summary>
+        public string CurrentScreenId => screens.Current?.ScreenId;
 
-        public PopupQueue Popups => popups;
+        public int ScreenCount => screens.Count;
+
+        public bool IsRoot => screens.Count == 1;
 
         public Task InitializeAsync(CancellationToken token = default) => Task.CompletedTask;
 
@@ -85,22 +87,9 @@ namespace BlindDelivery.Services.UI
             screensById.Clear();
         }
 
-        /// <summary>Sets the root of the region and drops the whole history. Bottom of the stack.</summary>
-        public async Task SetRootAsync(string screenId, CancellationToken token = default)
-        {
-            IScreenView root = Require(screenId);
-
-            if (screens.Current != null)
-            {
-                await screens.Current.HideAsync(token).ConfigureAwait(true);
-            }
-
-            // Hiding only the top is right: every deeper screen was hidden when it lost top spot,
-            // so after a Clear the region below shows exactly this root and nothing else.
-            screens.Clear();
-            screens.Push(root);
-            await root.ShowAsync(token).ConfigureAwait(true);
-        }
+        /// <summary>Sets the root of the region and drops the whole history.</summary>
+        public Task SetRootAsync(string screenId, CancellationToken token = default)
+            => ResetToRootAsync(screenId, token);
 
         /// <summary>Shows a screen on top of the current one. Idempotent when it is already top.</summary>
         public async Task PushAsync(string screenId, CancellationToken token = default)
@@ -122,11 +111,8 @@ namespace BlindDelivery.Services.UI
             await next.ShowAsync(token).ConfigureAwait(true);
         }
 
-        /// <summary>
-        /// One step of back navigation: pop the top and show what is below it. False at the root -
-        /// the caller decides what the root's back button means (Android quit dialog, nothing).
-        /// </summary>
-        public async Task<bool> BackAsync(CancellationToken token = default)
+        /// <summary>One step of back navigation: pop the top and show what is below it.</summary>
+        async Task<bool> BackAsync(CancellationToken token = default)
         {
             IScreenView top = screens.Current;
             if (top == null || !screens.TryPop(out IScreenView revealed))
@@ -143,8 +129,17 @@ namespace BlindDelivery.Services.UI
             return true;
         }
 
-        /// <summary>Forces the top screen closed even when it is the only entry (GDD replay/NEXT).</summary>
-        public async Task<bool> CloseTopAsync(CancellationToken token = default)
+        /// <summary>
+        /// Closes an overlay without stranding the player: when a screen sits below it, that
+        /// screen is revealed again; when it is the only entry it is simply closed. Use this for
+        /// shop/settings close buttons — <see cref="CloseTopAsync"/> is only for end-of-run
+        /// screens that intentionally replace the whole region.
+        /// </summary>
+        public Task<bool> CloseOverlayAsync(CancellationToken token = default)
+            => screens.Count > 1 ? BackAsync(token) : CloseTopAsync(token);
+
+        /// <summary>Internal policy for closing the only screen in the region.</summary>
+        async Task<bool> CloseTopAsync(CancellationToken token = default)
         {
             IScreenView top = screens.Current;
             if (top == null) return false;
@@ -160,16 +155,13 @@ namespace BlindDelivery.Services.UI
         /// </summary>
         public async Task ResetToRootAsync(string rootId, CancellationToken token = default)
         {
+            IScreenView root = Require(rootId);
             foreach (IScreenView view in screensById.Values)
             {
-                if (!string.IsNullOrEmpty(rootId) && view.ScreenId == rootId) continue;
-                await view.HideAsync(token).ConfigureAwait(true);
+                if (view != root) await view.HideAsync(token).ConfigureAwait(true);
             }
 
             screens.Clear();
-            if (string.IsNullOrEmpty(rootId) ||
-                !screensById.TryGetValue(rootId, out IScreenView root)) return;
-
             screens.Push(root);
             await root.ShowAsync(token).ConfigureAwait(true);
         }
