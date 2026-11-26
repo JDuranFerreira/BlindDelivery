@@ -39,7 +39,7 @@
 - Cliff behaviour: he walks off ledges and falls under gravity.
 - Levels run top to bottom, or in some levels bottom to top. Jump pads and Wind Breaks are the main tools for going up.
 
-**Implementation status:** the flat A→B walk, wall turns, ledge falls and delivery state work in `Level01`. Speed lives in per-level `LevelData`. Crate loss on long falls is wired through the fixed-step simulation.
+**Implementation status:** the flat A→B walk, wall turns, ledge falls and delivery state work in `MountainsTraining`. Speed lives in per-level `LevelData` (`deliverymanSpeed`), falling back to `GameBalance.DeliverymanSpeed` only for scenes with no LevelData. Crate loss on long falls is wired through the fixed-step simulation.
 
 ### Crates
 
@@ -200,7 +200,7 @@ live in the save service. Runtime reads the world assets (`Resources/Worlds`) to
 unknown or double-claimed levels. Adding a world or swapping its art is an Inspector edit, not a
 code change.
 
-Phase 9 added one `WorldData` asset (`Tutorial`, id `Tutorial`) with `MountainsTraining` as its only
+Phase 9 added one `WorldData` asset (`Assets/Resources/Worlds/Mountains Training.asset`, id `Tutorial`) with `MountainsTraining` as its only
 level id, plus a stored reference solution on its LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
 through the real SimulationRunner headlessly; the build gate and CI run both validators. The level
 authoring window clones the template level prefab into `Resources/Levels` and opens the Editor host

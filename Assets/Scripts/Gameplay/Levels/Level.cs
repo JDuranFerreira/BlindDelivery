@@ -11,10 +11,12 @@ namespace BlindDelivery.Gameplay.Levels
     {
         [SerializeField] Transform startPoint;
         [SerializeField] Transform endPoint;
+        [SerializeField] GameObject doorPrefab;
         [SerializeField] GameObject deliverymanPrefab;
         [SerializeField] LevelData data;
 
         GameObject deliveryman;
+        GameObject door;
 
         public Transform StartPoint => startPoint;
 
@@ -22,12 +24,36 @@ namespace BlindDelivery.Gameplay.Levels
 
         public GameObject Deliveryman => deliveryman;
 
+        public GameObject Door => door;
+
         /// <summary>Per-level tuning asset; may be absent on legacy scenes (code defaults apply).</summary>
         public LevelData Data => data;
 
         void Awake()
         {
             SpawnDeliveryman();
+            SpawnDoor();
+        }
+
+        /// <summary>Instantiates the exit door at point B. The marker itself is positional only.</summary>
+        public GameObject SpawnDoor()
+        {
+            if (door != null)
+            {
+                if (Application.isPlaying) Destroy(door);
+                else DestroyImmediate(door);
+                door = null;
+            }
+
+            if (endPoint == null || doorPrefab == null)
+            {
+                Debug.LogWarning("[Level] No door prefab or EndPoint, so the exit door is not shown.", this);
+                return null;
+            }
+
+            door = Instantiate(doorPrefab, endPoint.position, endPoint.rotation, transform);
+            door.name = "ExitDoor";
+            return door;
         }
 
         /// <summary>Spawns (or respawns) the deliveryman at point A. Public so tests and retry can call it.</summary>

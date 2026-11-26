@@ -6,11 +6,11 @@ namespace BlindDelivery.Core.Levels
 {
     public enum TileSideRuleKind
     {
-        /// <summary>No restriction on this side.</summary>
+        /// <summary>A neighbouring tile must exist on this side; its id is unrestricted.</summary>
         Any,
-        /// <summary>Nothing may occupy this side; used to author a clean edge or cap.</summary>
+        /// <summary>No tile may occupy this side; used to author a clean edge or cap.</summary>
         None,
-        /// <summary>Everything is allowed except the listed tile ids.</summary>
+        /// <summary>A neighbouring tile must exist and its id must be in the allow-list.</summary>
         Except,
     }
 
@@ -19,14 +19,14 @@ namespace BlindDelivery.Core.Levels
     public sealed class TileSideRule
     {
         public TileSideRuleKind Kind = TileSideRuleKind.Any;
-        public string[] ForbiddenIds = Array.Empty<string>();
+        public string[] AllowedIds = Array.Empty<string>();
 
         public static TileSideRule Any() => new TileSideRule { Kind = TileSideRuleKind.Any };
         public static TileSideRule None() => new TileSideRule { Kind = TileSideRuleKind.None };
         public static TileSideRule Except(params string[] ids) => new TileSideRule
         {
             Kind = TileSideRuleKind.Except,
-            ForbiddenIds = ids ?? Array.Empty<string>(),
+            AllowedIds = ids ?? Array.Empty<string>(),
         };
     }
 
@@ -158,20 +158,21 @@ namespace BlindDelivery.Core.Levels
         static bool RuleAllows(TileSideRule rule, int x, int y, bool currentIsFiller, bool vertical,
             HashSet<string> occupied, HashSet<string> fillers, Dictionary<string, string> resolved)
         {
-            if (rule == null || rule.Kind == TileSideRuleKind.Any) return true;
-
             string key = Key(x, y);
-            if (!occupied.Contains(key)) return true;
+            bool hasNeighbour = occupied.Contains(key);
+
+            if (rule == null || rule.Kind == TileSideRuleKind.Any) return hasNeighbour;
 
             // Filler rows are the body of the same platform, not a separate terrain feature.
             // A surface tile with Down=None means "no surface below" (a ledge), not "no body".
             if (!currentIsFiller && vertical && fillers.Contains(key)) return true;
 
-            if (rule.Kind == TileSideRuleKind.None) return false;
+            if (rule.Kind == TileSideRuleKind.None) return !hasNeighbour;
             if (rule.Kind == TileSideRuleKind.Except)
             {
+                if (!hasNeighbour) return false;
                 if (!resolved.TryGetValue(key, out string neighbourId)) return true;
-                return (rule.ForbiddenIds ?? Array.Empty<string>()).Contains(neighbourId, StringComparer.Ordinal) == false;
+                return (rule.AllowedIds ?? Array.Empty<string>()).Contains(neighbourId, StringComparer.Ordinal);
             }
 
             return true;

@@ -18,11 +18,11 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void VerticalPair_EmitsNothing()
+        public void VerticalPair_EmitsBothCells()
         {
             var cells = PlatformPathRules.Decompose(new[] { new GridPoint(2, 0), new GridPoint(2, -1) });
 
-            Assert.That(cells, Is.Empty);
+            Assert.That(Describe(cells), Is.EqualTo(new[] { "2,0", "2,-1" }));
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace BlindDelivery.Tests.EditMode
 
             Assert.That(Describe(cells), Is.EqualTo(new[]
             {
-                "0,0", "1,0", "2,0", "2,-1", "3,-1", "4,-1",
+                "0,0", "1,0", "2,0", "2,-1", "3,-1", "4,-1", "4,0",
             }));
             Assert.That(cells.Any(c => c.X == 3 && c.Y == 0), Is.False, "the hole in the upper floor");
         }

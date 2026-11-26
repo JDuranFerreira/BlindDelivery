@@ -126,7 +126,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bd59da3838b598846ac0e3a949c520af, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Items.GuidanceItem
-  type: 7
+  type: 5
   startsInLevel: 0
 --- !u!95 &1311789451880248629
 Animator:

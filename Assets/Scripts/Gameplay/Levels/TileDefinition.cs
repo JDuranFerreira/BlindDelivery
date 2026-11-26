@@ -1,5 +1,6 @@
 using BlindDelivery.Core.Levels;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace BlindDelivery.Gameplay.Levels
 {
@@ -8,10 +9,11 @@ namespace BlindDelivery.Gameplay.Levels
     public sealed class PrefabSideRule
     {
         public TileSideRuleKind Kind = TileSideRuleKind.Any;
-        public GameObject[] forbidden = System.Array.Empty<GameObject>();
+        [FormerlySerializedAs("forbidden")]
+        public GameObject[] allowed = System.Array.Empty<GameObject>();
 
-        // Legacy id list from before rules became prefab-based. Kept so existing prefabs do not
-        // silently lose their rule kind; designers still need to re-pick the forbidden prefabs.
+        // Legacy id list from before rules became prefab-based. Under Except it is now read as
+        // an allow-list of ids, matching the semantic change on TileSideRule.
         [HideInInspector] public string[] ForbiddenIds = System.Array.Empty<string>();
 
         public static PrefabSideRule Any() => new PrefabSideRule { Kind = TileSideRuleKind.Any };
@@ -19,7 +21,7 @@ namespace BlindDelivery.Gameplay.Levels
         public static PrefabSideRule Except(params GameObject[] prefabs) => new PrefabSideRule
         {
             Kind = TileSideRuleKind.Except,
-            forbidden = prefabs ?? System.Array.Empty<GameObject>(),
+            allowed = prefabs ?? System.Array.Empty<GameObject>(),
         };
     }
 
@@ -58,16 +60,16 @@ namespace BlindDelivery.Gameplay.Levels
         {
             if (source == null) return TileSideRule.Any();
             var ids = new System.Collections.Generic.List<string>();
-            if (source.forbidden != null)
+            if (source.allowed != null)
             {
-                foreach (GameObject prefab in source.forbidden)
+                foreach (GameObject prefab in source.allowed)
                 {
                     if (prefab == null) continue;
                     string id = idOf(prefab);
                     if (!string.IsNullOrEmpty(id)) ids.Add(id);
                 }
             }
-            return new TileSideRule { Kind = source.Kind, ForbiddenIds = ids.ToArray() };
+            return new TileSideRule { Kind = source.Kind, AllowedIds = ids.ToArray() };
         }
 
         void OnValidate()

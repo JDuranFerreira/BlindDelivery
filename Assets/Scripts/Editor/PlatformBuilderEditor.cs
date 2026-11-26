@@ -280,7 +280,7 @@ namespace BlindDelivery.Editor
         static void MigrateLegacy(TileSideRule target, PrefabSideRule source,
             Dictionary<string, GameObject> prefabsById)
         {
-            if (target.Kind != TileSideRuleKind.Except || target.ForbiddenIds.Length > 0) return;
+            if (target.Kind != TileSideRuleKind.Except || target.AllowedIds.Length > 0) return;
             if (source == null || source.ForbiddenIds == null || source.ForbiddenIds.Length == 0) return;
 
             var resolved = new List<string>();
@@ -293,7 +293,7 @@ namespace BlindDelivery.Editor
                 }
                 else resolved.Add(legacyId);
             }
-            target.ForbiddenIds = resolved.ToArray();
+            target.AllowedIds = resolved.ToArray();
         }
 
         static void AddEntries(GameObject[] prefabs, bool filler, List<KeyValuePair<GameObject, bool>> entries)

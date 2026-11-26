@@ -195,9 +195,13 @@ namespace BlindDelivery.Gameplay.Movement
 
             if (run.Snapshot.HasEnded)
             {
-                // The result screen is up: let placed items settle but freeze the courier.
+                // The result screen is up: freeze the courier before stepping the world. Without
+                // this, a run that failed by falling out of the world keeps accelerating forever.
+                deliverymanMotor.SetVelocity(0f, 0f);
                 world.Simulate(deltaTime);
                 itemController?.StepItems(deltaTime);
+                deliverymanMotor.StabilizeRotation();
+                SyncTransform();
                 return;
             }
 

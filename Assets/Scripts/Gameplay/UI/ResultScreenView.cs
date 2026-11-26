@@ -37,18 +37,7 @@ namespace BlindDelivery.Gameplay.UI
             // The result screen starts hidden; UIManager.PushAsync removes this class via ShowAsync.
             Root?.AddToClassList("screen-hidden");
 
-            state = stateSource as IResultState;
-            if (state == null)
-            {
-                foreach (MonoBehaviour candidate in FindObjectsByType<MonoBehaviour>())
-                {
-                    if (candidate is IResultState found)
-                    {
-                        state = found;
-                        break;
-                    }
-                }
-            }
+            ResolveState();
 
             title = Find<Label>("ResultTitle");
             stars = Find<Label>("Stars");
@@ -62,6 +51,27 @@ namespace BlindDelivery.Gameplay.UI
 
             nextButton = Find<Button>("NextLevel");
             if (nextButton != null) nextButton.clicked += LoadNext;
+        }
+
+        /// <summary>
+        /// Binds the run state after the level prefab is instantiated. Bind() runs at host-scene
+        /// startup, before a runtime-loaded level's IResultState exists in the scene.
+        /// </summary>
+        public void BindResultState(IResultState source) => state = source;
+
+        void ResolveState()
+        {
+            state = stateSource as IResultState;
+            if (state != null) return;
+
+            foreach (MonoBehaviour candidate in FindObjectsByType<MonoBehaviour>())
+            {
+                if (candidate is IResultState found)
+                {
+                    state = found;
+                    return;
+                }
+            }
         }
 
         void LoadNext()
@@ -82,6 +92,7 @@ namespace BlindDelivery.Gameplay.UI
 
         void Update()
         {
+            if (state == null) ResolveState();
             if (state == null || !state.HasResult) return;
 
             if (nextButton != null)

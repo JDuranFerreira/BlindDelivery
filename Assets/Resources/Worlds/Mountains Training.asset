@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 85af3d9e93b40a14ca5bb7d6bd877e38, type: 3}
   m_Name: Mountains Training
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.WorldData
-  id: Tutorial
+  id: MountainsTraining
   displayName: Mountains Training
   newMechanics: Ramp, Bridge, JumpPad, Cardbox, basic audio
   backgroundSprite: {fileID: 21300000, guid: 70e97e7cb7f4b6149a6590781c79c04a, type: 3}

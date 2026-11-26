@@ -37,8 +37,9 @@ namespace BlindDelivery.Core.Levels
 
     /// <summary>
     /// Turns an ordered waypoint path into grid cells. Horizontal pairs emit floor cells,
-    /// 45-degree pairs emit ramps, non-1:1 diagonals decompose into maximal 45-degree steps plus
-    /// a horizontal remainder, and vertical pairs emit nothing while still moving the cursor.
+    /// vertical pairs emit a column of cells (both endpoints included), 45-degree pairs emit
+    /// ramps, and non-1:1 diagonals decompose into maximal 45-degree steps plus a horizontal
+    /// remainder. Duplicate coordinates are de-duplicated across runs.
     /// </summary>
     public static class PlatformPathRules
     {
@@ -55,9 +56,22 @@ namespace BlindDelivery.Core.Levels
                 int dx = Math.Sign(to.X - from.X);
                 int dy = Math.Sign(to.Y - from.Y);
 
-                // A vertical waypoint moves the cursor without creating geometry: this is how a
-                // designer carves a gap in an otherwise continuous platform.
-                if (dx == 0) continue;
+                // Identical consecutive markers author no geometry.
+                if (dx == 0 && dy == 0) continue;
+
+                // A vertical pair is a column: emit each cell from the start through the end,
+                // with the side rules deciding which authored tile fills it.
+                if (dx == 0)
+                {
+                    Add(cells, seen, new GridCell(from.X, from.Y));
+                    int columnY = from.Y;
+                    while (columnY != to.Y)
+                    {
+                        columnY += dy;
+                        Add(cells, seen, new GridCell(from.X, columnY));
+                    }
+                    continue;
+                }
 
                 // The run includes its start cell, so a tile lands on the marker the designer
                 // placed. Duplicate cells from adjoining runs are removed by Add().

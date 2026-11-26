@@ -118,6 +118,21 @@ namespace BlindDelivery.Gameplay.Levels
                 system.BindLevel();
             foreach (ItemHudState system in FindObjectsByType<ItemHudState>(FindObjectsSortMode.None))
                 system.BindLevel();
+
+            // Bind the result screen to the new level's IResultState. Its view is part of the host
+            // scene and Bind() ran before this level existed, so it would otherwise show UXML
+            // placeholder values for score and time.
+            foreach (ResultScreenView view in FindObjectsByType<ResultScreenView>(FindObjectsSortMode.None))
+            {
+                foreach (MonoBehaviour consumer in current.GetComponentsInChildren<MonoBehaviour>(true))
+                {
+                    if (consumer is IResultState resultState)
+                    {
+                        view.BindResultState(resultState);
+                        break;
+                    }
+                }
+            }
         }
 
         /// <summary>NEXT action: keep the result screen up, swap level, then reveal the new one.</summary>
