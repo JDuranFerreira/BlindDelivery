@@ -11,5 +11,8 @@ namespace BlindDelivery.Core.Movement
 
         /// <summary>There is solid ground directly below the deliveryman.</summary>
         public bool GroundBelow;
+
+        /// <summary>A step or ramp is one cell above the ground immediately ahead.</summary>
+        public bool StepAhead;
     }
 }

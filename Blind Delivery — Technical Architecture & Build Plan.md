@@ -102,13 +102,15 @@ A thin interface, IHapticsService, with one method per pattern from the design d
 
 ### 4.10 Level authoring tools and validator
 
-All levels are hand-made, so the priority is a fast authoring workflow inside the Unity editor. There is no procedural generator. The pieces are listed below.
+All levels are hand-made, so the priority is a fast authoring workflow inside the Unity editor. Level
+geometry is assembled by an editor-time generator from designer-placed waypoints; nothing is generated
+at runtime. The pieces are listed below.
 
 - **LevelData (ScriptableObject):** one asset per level holding the tilemap prefab, point A and B, prep countdown, tool set, point pool, deliveryman speed and hazard and wind references.
 - **WorldData (ScriptableObject):** an ordered list of levels per world, with the mechanics introduced and the star totals the world awards.
 - **ItemDefinition (ScriptableObject):** one per tool, with prefab, footprint, move cost and cooldown.
 - **Level prefab template:** a ready tilemap, deliveryman start marker, goal marker, hazard and wind zone prefabs, so a new level is duplicated and edited, not built from scratch.
-- **Level editor window:** a custom editor window to create a level from the template, preview point A, B and the safe fall height as a line on platform edges, and run the level in play mode with one click. The platform builder (`PlatformBuilder` + `PlatformBuilderEditor`) already lets designers place Start/End markers, pick a platform type (Ground), and generate left/middle/right sprite prefabs between them.
+- **Level editor window:** a custom editor window to create a level from the template, preview point A, B and the safe fall height as a line on platform edges, and run the level in play mode with one click. The platform builder (`PlatformBuilder` + `PlatformBuilderEditor`) takes an ordered list of grid waypoints and an editable `heightCells` (2 or 3). Core decomposes each pair into floor cells, 45° ramp cells with a support step beneath them, or tile-free vertical moves that carve gaps; it then resolves each cell against a `TileSet` of tile prefabs whose `TileDefinition` carries per-side `Any`/`None`/`Except` rules and a designer-authored sprite-variant list. The Inspector's **Add Point** button duplicates the Start marker as `PointN`; the same Core decisions are reusable by a future in-player level editor.
 - **Validator:** a menu command that runs the simulation headless with the level's stored reference solution and checks that the deliveryman reaches B with all 3 crates. It runs on every level in CI, and a failing level fails the build.
 - **Level of the Day:** a hand-picked rotation from a curated list of levels, using the same leaderboard. Which level is shown today is chosen from the date, with no generator involved.
 
@@ -132,14 +134,14 @@ Each phase ends with a test. Do not start the next phase until the done-when tes
 | 11. Accessibility pass | Screen reader, haptic-only mode, contrast and colour palettes, assist mode. | A full level is completable with haptic-only mode and with a screen reader. |
 | 12. Monetization and polish | Rewarded retry, credit boost, IAP, battle pass, consent flow, performance pass. | No forced ads appear. A mid-range phone holds a steady frame rate with all systems on. |
 
-**Implementation status:** Phase 0 is in place. The walking half of Phase 3 (Idle/Walking/Turning/Falling/Delivered, gravity, wall turns, A→B) is implemented in `Level01` via `Core/Movement` + `Gameplay/Movement`; the crate-loss acceptance criterion waits for the CrateStack. Phase 2's tilemap loader/fall-height query is currently approximated by `RectLevelGeometry` over the platform prefabs. See `AGENTS.md` for the current file map. **Phase 9:** `Core/Levels/LevelValidation` and `Editor/LevelValidator` check every LevelData and WorldData asset (menu `BlindDelivery/Validate/All Levels`, also run by the build gate); `Editor/LevelSolvabilityValidator` stores and runs a reference solution per level through the real SimulationRunner (menu `BlindDelivery/Validate/Solvable Levels`, also in the build gate and CI). `Editor/LevelAuthoringWindow` clones the template level prefab into `Resources/Levels`, opens the Editor host scene with that level selected, and draws A/B plus the safe-fall line in the Scene view. Per-level scenes were removed from the build; only Bootstrap, MainMenu and Gameplay ship. Nine levels are authored, including Downtown01/02 and Industrial01; the remaining roster above level 30 is future designer work.
+**Implementation status:** Phase 0 is in place. The walking half of Phase 3 (Idle/Walking/Turning/Falling/Delivered, gravity, wall turns, A→B) is implemented in `MountainsTraining` via `Core/Movement` + `Gameplay/Movement`; the crate-loss presentation now flashes the courier and drops the top box through the map instead of spawning a floor crate. Phase 2's tilemap loader/fall-height query is currently approximated by `RectLevelGeometry` over the platform prefabs. See `AGENTS.md` for the current file map. **Phase 9:** `Core/Levels/LevelValidation` and `Editor/LevelValidator` check every LevelData and WorldData asset (menu `BlindDelivery/Validate/All Levels`, also run by the build gate); `Editor/LevelSolvabilityValidator` stores and runs a reference solution per level through the real SimulationRunner (menu `BlindDelivery/Validate/Solvable Levels`, also in the build gate and CI). `Editor/LevelAuthoringWindow` clones the template level prefab into `Resources/Levels`, opens the Editor host scene with that level selected, and draws A/B plus the safe-fall line in the Scene view. Per-level scenes were removed from the build; only Bootstrap, MainMenu and Gameplay ship. One level (`MountainsTraining`) is authored in the Tutorial world; the rest of the roster is future designer work.
 
 ## 6. Folder and Naming Convention
 
 - Assets/BlindDelivery/Core, Services, Gameplay, Editor, Tests, one folder per assembly.
-- Data assets in Assets/BlindDelivery/Data: GameBalance, ItemDefinitions, Levels, Worlds.
+- Data assets in `Assets/Data`: GameBalance, Items, Levels, TileSets. Worlds and runtime level prefabs live under `Assets/Resources`.
 - Authoring layers (Tiles, Items, Deliveryman, Hazards, WindZones, Sensors) are labels only. Collision filtering is done with 2D Physics Core contact filters (64-bit masks), configured in code — not with the legacy `Physics2D` collision matrix.
-- One level equals one LevelData asset plus one tilemap prefab.
+- One level equals one LevelData asset plus one runtime prefab in `Assets/Resources/Levels`.
 
 ## 7. Key Technical Risks
 

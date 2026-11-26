@@ -12,7 +12,7 @@ namespace BlindDelivery.Tests.EditMode
         public void BodyIsCenteredOnSpriteBounds_WithBottomCenterPivot()
         {
             var prefab = UnityEditor.AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Prefabs/Sprites/sprite_jumppad.prefab");
+                "Assets/Prefabs/Items/sprite_jumppad.prefab");
             Assert.That(prefab, Is.Not.Null, "Bottom-centre sprite prefab is missing.");
 
             GameObject instance = Object.Instantiate(prefab);
@@ -40,7 +40,7 @@ namespace BlindDelivery.Tests.EditMode
         public void Jumppad_HasThinTriggerBox()
         {
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Prefabs/Sprites/sprite_jumppad.prefab");
+                "Assets/Prefabs/Items/sprite_jumppad.prefab");
             Assert.That(prefab, Is.Not.Null);
             var core = prefab.GetComponent<CoreBody2D>();
             var serialized = new SerializedObject(core);

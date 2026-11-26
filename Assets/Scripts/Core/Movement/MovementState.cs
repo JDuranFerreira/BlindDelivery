@@ -10,5 +10,6 @@ namespace BlindDelivery.Core.Movement
         Launched,
         Delivered,
         Slowed,
+        Climbing,
     }
 }

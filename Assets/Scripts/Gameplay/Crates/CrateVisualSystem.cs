@@ -5,22 +5,23 @@ using UnityEngine;
 namespace BlindDelivery.Gameplay.Crates
 {
     /// <summary>
-    /// Turns a crate loss into a visible event (GDD §3): the courier drops an intact crate, which
-    /// falls until it touches the floor and then rests there intact. Crate counts and loss rules
-    /// stay in Core; this is only their presentation.
+    /// Presents a crate loss (GDD §3): the courier flashes three times and the top carried box
+    /// falls through the map until it disappears. No crate is instantiated and nothing lands —
+    /// the count lives in Core and this is only its presentation.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CrateVisualSystem : MonoBehaviour
     {
         [SerializeField] SimulationRunner runner;
         [SerializeField] RectLevelGeometry geometry;
-        [SerializeField] GameObject intactPrefab;
-        [SerializeField, Min(0f)] float spawnHeightAboveCourier = 0.6f;
+        [SerializeField] CarriedCrateStack carriedStack;
+        [SerializeField] DeliverymanView deliverymanView;
         [SerializeField, Min(0f)] float gravity = 9.81f;
-        [SerializeField, Min(0f)] float probeSkin = 0.06f;
+        [SerializeField, Min(0f)] float fallOutMargin = 1f;
+        [SerializeField, Min(0f)] float flashHalfPeriodSeconds = 0.1f;
+        [SerializeField, Min(1)] int crateLossFlashes = 3;
 
         readonly List<DroppedCrate> falling = new List<DroppedCrate>();
-        CrateFactory factory;
 
         public IReadOnlyList<DroppedCrate> Falling => falling;
 
@@ -29,11 +30,21 @@ namespace BlindDelivery.Gameplay.Crates
         /// <summary>Re-resolve level-owned collaborators after the host swaps the level instance.</summary>
         public void BindLevel()
         {
+            // Detached boxes live in the host scene, not the level prefab — clear any left over
+            // from the previous run before the new level is bound.
+            foreach (DroppedCrate drop in falling)
+            {
+                if (drop == null) continue;
+                if (Application.isPlaying) Destroy(drop.gameObject);
+                else DestroyImmediate(drop.gameObject);
+            }
+            falling.Clear();
+
             if (runner != null) runner.CrateLost -= OnCrateLost;
             if (runner == null) runner = FindAnyObjectByType<SimulationRunner>();
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
-
-            factory = new CrateFactory(intactPrefab);
+            if (carriedStack == null) carriedStack = FindAnyObjectByType<CarriedCrateStack>();
+            if (deliverymanView == null) deliverymanView = FindAnyObjectByType<DeliverymanView>();
             if (runner != null) runner.CrateLost += OnCrateLost;
         }
 
@@ -42,23 +53,21 @@ namespace BlindDelivery.Gameplay.Crates
             if (runner != null) runner.CrateLost -= OnCrateLost;
         }
 
-        void OnCrateLost(Vector2 at)
+        void OnCrateLost(Vector2 _)
         {
-            if (factory == null) return;
+            deliverymanView?.PlayCrateLossFlash(crateLossFlashes, flashHalfPeriodSeconds);
 
-            GameObject instance = factory.Create(
-                new Vector3(at.x, at.y + spawnHeightAboveCourier, transform.position.z),
-                transform);
-            if (instance == null) return;
+            GameObject box = carriedStack != null ? carriedStack.DetachTopBox() : null;
+            if (box == null) return;
 
-            DroppedCrate drop = instance.AddComponent<DroppedCrate>();
-            drop.Initialize(geometry, gravity, probeSkin);
+            DroppedCrate drop = box.AddComponent<DroppedCrate>();
+            drop.Initialize(gravity, geometry != null ? geometry.LevelBounds.min.y : -1000f, fallOutMargin);
             falling.Add(drop);
         }
 
         void Update()
         {
-            // Presentation only: crates keep falling after the run ends, so this is not driven by
+            // Presentation only: boxes keep falling after the run ends, so this is not driven by
             // SimulationRunner.Stepped, which stops at the result screen.
             float deltaTime = Mathf.Min(Time.deltaTime, 0.1f);
             for (int i = falling.Count - 1; i >= 0; i--)
@@ -69,7 +78,11 @@ namespace BlindDelivery.Gameplay.Crates
                     continue;
                 }
 
-                if (falling[i].Step(deltaTime)) falling.RemoveAt(i);
+                if (falling[i].Step(deltaTime))
+                {
+                    Destroy(falling[i].gameObject);
+                    falling.RemoveAt(i);
+                }
             }
         }
     }

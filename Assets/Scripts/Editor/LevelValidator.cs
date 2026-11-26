@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using BlindDelivery.Core.Levels;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Levels;
@@ -91,6 +93,34 @@ namespace BlindDelivery.Editor
                     {
                         errors++;
                         Debug.LogError("[LevelValidator] " + path + " - " + issue);
+                    }
+                }
+            }
+
+            // A runtime level can be a prefab variant. Deleting its base turns it into a
+            // BrokenPrefabAsset that still has a file but can no longer be loaded.
+            string[] runtimePrefabs = AssetDatabase.FindAssets("t:Prefab", new[] { "Assets/Resources/Levels" });
+            foreach (string guid in runtimePrefabs)
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
+                {
+                    errors++;
+                    Debug.LogError("[LevelValidator] " + path + " - broken prefab; Gameplay cannot load this level.");
+                    continue;
+                }
+
+                string yaml = File.ReadAllText(path);
+                foreach (Match match in Regex.Matches(yaml,
+                    @"m_SourcePrefab:\s*\{fileID:\s*\d+,\s*guid:\s*([0-9a-f]+)"))
+                {
+                    string sourceGuid = match.Groups[1].Value;
+                    if (sourceGuid == "00000000000000000000000000000000") continue;
+                    if (string.IsNullOrEmpty(AssetDatabase.GUIDToAssetPath(sourceGuid)))
+                    {
+                        errors++;
+                        Debug.LogError("[LevelValidator] " + path +
+                            " - prefab variant points at a missing base prefab (guid " + sourceGuid + ").");
                     }
                 }
             }

@@ -49,6 +49,21 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void DetachTopBox_ReturnsTheTopVisualWithoutDestroyingIt()
+        {
+            CarriedCrateStack stack = NewStack();
+            stack.SyncTo(3);
+            GameObject top = stack.transform.GetChild(0).GetChild(2).gameObject;
+
+            GameObject detached = stack.DetachTopBox();
+
+            Assert.That(detached == top, Is.True, "the existing top box, not a new instance");
+            Assert.That(stack.BoxCount, Is.EqualTo(2));
+            Assert.That(top == null, Is.False, "it must survive to fall away");
+            Assert.That(top.transform.parent, Is.Null, "detached into the scene, not carried");
+        }
+
+        [Test]
         public void SyncTo_Zero_RemovesEveryBox()
         {
             CarriedCrateStack stack = NewStack();

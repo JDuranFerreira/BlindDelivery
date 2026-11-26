@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a824514ebcfa9184bbd25f8d0ef44e89, type: 3}
+  m_Name: Ground
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.TileSet
+  surfaceTiles:
+  - {fileID: 3802236109551331767, guid: a3aff8ffa6b82db4fa58359aa1bd4795, type: 3}
+  - {fileID: 3802236109551331767, guid: 44e3a4a37f929614db90714e0f3360a0, type: 3}
+  - {fileID: 5269807909319058258, guid: a2e5644c753a881428bbb73e60b65371, type: 3}
+  - {fileID: 5269807909319058258, guid: 8f851695a32114b47b220f2f615d9cec, type: 3}
+  - {fileID: 5269807909319058258, guid: 383799cf450a19d4385f68cbab8b475e, type: 3}
+  - {fileID: 5269807909319058258, guid: c46b20c49581c544a8b0a8f05078bea8, type: 3}
+  - {fileID: 1443790961722839255, guid: 535d8c01d435dfb479cf6ec3e57ae7b4, type: 3}
+  - {fileID: 6437817440641689913, guid: e9aefe609abee274b81c5248f0f17fff, type: 3}
+  - {fileID: 3802236109551331767, guid: 77c13f28e0e4e2541a60a2fdeafdc52b, type: 3}
+  - {fileID: 3802236109551331767, guid: 7ff3f4d539088574eaafbec0bae49d62, type: 3}
+  fillerTiles:
+  - {fileID: 3802236109551331767, guid: d79e0c365458d7244986e848b1b7a9b0, type: 3}
+  rampPrefab: {fileID: 8396851135459384318, guid: 0dcc975374327d446b38143947402bed, type: 3}

@@ -5,6 +5,7 @@
         "BlindDelivery.Core",
         "BlindDelivery.Services",
         "BlindDelivery.Gameplay",
+        "BlindDelivery.Editor",
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner"
     ],

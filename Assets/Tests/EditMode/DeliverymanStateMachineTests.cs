@@ -37,6 +37,26 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void StepAhead_ClimbsTheRampThenResumesWalking()
+        {
+            var motor = new FakeMotor();
+            var machine = new DeliverymanStateMachine(motor, 2f);
+            machine.Tick(0.02f, Grounded);
+
+            var step = new MovementSensorResult
+            {
+                GroundAhead = true, GroundBelow = true, StepAhead = true,
+            };
+            machine.Tick(0.02f, step);
+
+            Assert.That(machine.State, Is.EqualTo(MovementState.Climbing));
+            Assert.That(motor.Vy, Is.GreaterThan(0f), "the courier must lift to climb");
+
+            for (int i = 0; i < 20; i++) machine.Tick(0.02f, Grounded);
+            Assert.That(machine.State, Is.EqualTo(MovementState.Walking));
+        }
+
+        [Test]
         public void WallAhead_TurnsAroundAndWalksTheOtherWay()
         {
             var motor = new FakeMotor();

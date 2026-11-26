@@ -49,6 +49,24 @@ namespace BlindDelivery.Gameplay.Crates
 
         int CurrentCount => runs != null ? runs.Snapshot.CrateCount : 0;
 
+        /// <summary>
+        /// Hands the top visual to the caller instead of destroying it. The crate is already
+        /// removed from the carried count by Core before this runs, so the box must survive to
+        /// animate away. The returned GameObject is parented to the scene with its world pose kept.
+        /// </summary>
+        public GameObject DetachTopBox()
+        {
+            if (boxes.Count == 0) return null;
+
+            int last = boxes.Count - 1;
+            GameObject box = boxes[last];
+            boxes.RemoveAt(last);
+            if (box == null) return null;
+
+            box.transform.SetParent(null, true);
+            return box;
+        }
+
         /// <summary>Makes the visible stack match the carried count, from the anchor upward.</summary>
         public void SyncTo(int count)
         {

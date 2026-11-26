@@ -30,6 +30,7 @@ namespace BlindDelivery.Gameplay.Movement
             result.WallAhead = solids.Contains(x + facing * (halfWidth + skin), y);
             result.GroundAhead = solids.Contains(x + facing * halfWidth * 0.5f, footY);
             result.GroundBelow = solids.Contains(x, footY);
+            result.StepAhead = solids.Contains(x + facing * (halfWidth + skin), y + 0.6f);
             return result;
         }
     }

@@ -1,55 +1,41 @@
 using BlindDelivery.Core.Crates;
-using BlindDelivery.Core.Movement;
 using UnityEngine;
 
 namespace BlindDelivery.Gameplay.Crates
 {
     /// <summary>
-    /// Visual for one crate knocked off the stack: it falls intact and stays intact on landing.
-    /// Pure rules decide the landing; this component only moves the transform. It deliberately has
-    /// no CoreBody2D — a dropped crate must not become a solid for the deliveryman's sensor.
+    /// Visual for a crate knocked off the carried stack: it falls straight through the map and
+    /// disappears. It has no solid and never lands — the level must not gain a pickup-able box.
     /// </summary>
     public sealed class DroppedCrate : MonoBehaviour
     {
-        SpriteRenderer renderer;
-        ILevelGeometry solids;
         float gravity;
-        float probeSkin;
-        float halfHeight;
+        float levelBottomY;
+        float fallOutMargin;
         float velocity;
-        bool landed;
 
-        public bool Landed => landed;
+        public bool Disappeared { get; private set; }
 
-        public void Initialize(ILevelGeometry solids, float gravity, float probeSkin)
+        public void Initialize(float fallGravity, float levelBottomYY, float margin)
         {
-            this.solids = solids;
-            this.gravity = gravity;
-            this.probeSkin = probeSkin;
-
-            renderer = GetComponent<SpriteRenderer>();
-            if (renderer != null)
-            {
-                halfHeight = renderer.bounds.extents.y;
-                if (halfHeight <= 0f) halfHeight = 0.5f;
-            }
-            else halfHeight = 0.5f;
+            gravity = fallGravity;
+            levelBottomY = levelBottomYY;
+            fallOutMargin = margin;
         }
 
-        /// <summary>One visual step. Returns true once the crate has landed.</summary>
+        /// <summary>One visual step. Returns true once the box is past the world and can be destroyed.</summary>
         public bool Step(float deltaTime)
         {
-            if (landed) return true;
+            if (Disappeared) return true;
 
             velocity = CrateFallRules.Integrate(velocity, gravity, deltaTime);
             Vector3 position = transform.position;
             position.y += velocity * deltaTime;
             transform.position = position;
 
-            bool solidBelow = solids != null && solids.Contains(position.x, position.y - halfHeight - probeSkin);
-            if (!CrateFallRules.HasLanded(solidBelow, velocity <= 0f)) return false;
+            if (!CrateFallRules.IsOutOfWorld(position.y, levelBottomY, fallOutMargin)) return false;
 
-            landed = true;
+            Disappeared = true;
             return true;
         }
     }

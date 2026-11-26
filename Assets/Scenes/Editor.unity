@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3df4fdaf2d8d5a24ca742bde69b7ceac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.LevelHost
-  startLevelId: Level01
+  startLevelId: MountainsTraining
 --- !u!4 &380643894
 Transform:
   m_ObjectHideFlags: 0
@@ -369,11 +369,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Crates.CrateVisualSystem
   runner: {fileID: 0}
   geometry: {fileID: 0}
-  intactPrefab: {fileID: 1609243215202979905, guid: b1ecc34f9b63c324e966c1ee0544554a, type: 3}
-  crackedPrefab: {fileID: 7355174736478790523, guid: 6bdeb3b56d2e8934b8ec7a6bf3e6fe80, type: 3}
-  spawnHeightAboveCourier: 0.6
+  carriedStack: {fileID: 0}
+  deliverymanView: {fileID: 0}
   gravity: 9.81
-  probeSkin: 0.06
+  fallOutMargin: 1
+  flashHalfPeriodSeconds: 0.1
+  crateLossFlashes: 3
 --- !u!4 &1039995617
 Transform:
   m_ObjectHideFlags: 0
@@ -1000,7 +1001,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.UI.ItemHudState
   items: {fileID: 1972599498}
-  runner: {fileID: 0}
 --- !u!114 &1972599505
 MonoBehaviour:
   m_ObjectHideFlags: 0

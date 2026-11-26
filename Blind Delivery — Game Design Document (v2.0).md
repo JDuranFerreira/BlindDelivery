@@ -45,13 +45,13 @@
 
 - Every run starts with 3 crates. The Box Capacity upgrade raises this to up to 5.
 - Crates are carried in his hands at a fixed point, stacked one on top of another. Stack height equals the number of crates he carries (max 5).
-- **Fall rule:** a fall of **at least** the Safe Fall Height loses 1 crate from the top of the carried stack. Safe Fall Height is a single global value stored in the game data, currently 3 cells. It is the same for every level and can be changed to 2 later as a balance decision. Cardboxes and ramps are the designed way to survive longer drops. The courier carries the crates as a fixed vertical stack in his hands; losing one removes the top box while a dropped crate falls separately.
+- **Fall rule:** a fall of **at least** the Safe Fall Height loses 1 crate from the top of the carried stack. Safe Fall Height is a single global value stored in the game data, currently 3 cells. It is the same for every level and can be changed to 2 later as a balance decision. Cardboxes and ramps are the designed way to survive longer drops. Losing one flashes the courier three times while the top box falls through the map and disappears; no crate is left on the floor.
 - The safe fall height is shown in-game with a faint marker at platform edges so players can read it at a glance.
 
 | State | Behaviour | Visual |
 | --- | --- | --- |
 | Carried | Stacked on head, moves with deliveryman | Stacked crates |
-| Dropped | Falls with physics, can be picked up | On ground, pulsing |
+| Dropped | Top box falls through the map and disappears; no floor crate is created | Courier flashes 3 times; box falls away |
 | Lost | Falls off-screen or destroyed | Poof + sound |
 | Delivered | Reaches point B with the deliveryman | Confetti + score + run time |
 
@@ -177,7 +177,7 @@ Each mechanic is introduced exactly once. Later worlds combine or intensify it.
 
 | World | Levels | New mechanics introduced |
 | --- | --- | --- |
-| Tutorial | 1–5 | Ramp, Bridge, JumpPad, Cardbox, basic audio (footsteps, edge warning) |
+| Tutorial | MountainsTraining (authored) | Ramp, Bridge, JumpPad, Cardbox, basic audio (footsteps, edge warning) |
 | Downtown | 6–15 | Audio beacons, Wind Breaks, spikes, falling objects |
 | Industrial | 16–30 | Cardboxes, moving platforms |
 | Harbor | 31–50 | Fog (limits echolocation), currents |
@@ -185,11 +185,11 @@ Each mechanic is introduced exactly once. Later worlds combine or intensify it.
 
 Each world must award enough stars to unlock the upgrades players need next.
 
-**Implementation status:** `Level01` is the playable reference level. Tutorial levels 1–5 exist as
-`LevelData` assets and scenes with progressively granted tools (JumpPad; +Cardbox; +Bridge;
-+Bubble Gum; +Oil) and are wired into Build Settings, with the game booting into Tutorial01 and
-the result screen's **NEXT** button advancing along the route. The original five tutorial layouts were
-copies of the reference level; tool sets and per-level point pools/prep/speed values were the authored part.
+**Implementation status:** `MountainsTraining` is the only authored level. It is the Tutorial world's
+single entry; the runtime prefab is `Assets/Resources/Levels/MountainsTraining.prefab` and its tuning
+lives in `Assets/Data/Levels/MountainsTraining.asset`. The other worlds in the table are future design
+work, not shipped data. A/B and the intermediate `Point2`–`Point5` markers drive the platform
+generator described in the Technical Architecture plan.
 
 **What `WorldData` is for:** it is the designer-authored table of contents for a world — an ordered
 list of level ids, the star total that gates the world, the mechanic it introduces and a background
@@ -200,9 +200,8 @@ live in the save service. Runtime reads the world assets (`Resources/Worlds`) to
 unknown or double-claimed levels. Adding a world or swapping its art is an Inspector edit, not a
 code change.
 
-Phase 9 adds `WorldData` assets (Tutorial, Downtown, Industrial) with ordered level ids and star gates,
-three further levels (`Downtown01`, `Downtown02`, `Industrial01`) with distinct layouts, and a stored
-reference solution on every LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
+Phase 9 added one `WorldData` asset (`Tutorial`, id `Tutorial`) with `MountainsTraining` as its only
+level id, plus a stored reference solution on its LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
 through the real SimulationRunner headlessly; the build gate and CI run both validators. The level
 authoring window clones the template level prefab into `Resources/Levels` and opens the Editor host
 scene with that level selected, and draws A/B plus the safe-fall limit in the Scene view. Final hand-authored layouts for the full 50-level roster remain designer work.

@@ -46,10 +46,11 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void Level01_SpawnsDeliverymanOnStartPoint()
+        public void MountainsTraining_SpawnsDeliverymanOnStartPoint()
         {
-            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Levels/Level01.prefab");
-            Assert.That(prefab, Is.Not.Null, "Level01 prefab is missing.");
+            GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
+                "Assets/Resources/Levels/MountainsTraining.prefab");
+            Assert.That(prefab, Is.Not.Null, "MountainsTraining prefab is missing.");
             instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Level level = instance.GetComponent<Level>();
 

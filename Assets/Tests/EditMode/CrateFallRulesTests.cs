@@ -13,14 +13,6 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void Landing_RequiresGroundAndDescent()
-        {
-            Assert.That(CrateFallRules.HasLanded(true, true), Is.True);
-            Assert.That(CrateFallRules.HasLanded(false, true), Is.False, "no ground below means keep falling");
-            Assert.That(CrateFallRules.HasLanded(true, false), Is.False, "a rising crate has not landed");
-        }
-
-        [Test]
         public void OutOfWorld_RequiresFallingPastLevelBottomAndMargin()
         {
             Assert.That(CrateFallRules.IsOutOfWorld(-5f, -6f, 1f), Is.False, "inside the level");

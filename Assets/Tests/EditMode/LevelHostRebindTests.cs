@@ -59,7 +59,7 @@ namespace BlindDelivery.Tests.EditMode
             // Simulate the level swap: old level destroyed, replacement instantiated. The production
             // path awaits a frame here; EditMode has no player loop, so drive it synchronously.
             UnityEngine.Object.DestroyImmediate(oldLevel);
-            GameObject prefab = Resources.Load<GameObject>(LevelHost.LevelsResourceFolder + "Tutorial02");
+            GameObject prefab = Resources.Load<GameObject>(LevelHost.LevelsResourceFolder + "MountainsTraining");
             Assert.That(prefab, Is.Not.Null);
             newLevel = UnityEngine.Object.Instantiate(prefab);
             typeof(LevelHost).GetField("current", BindingFlags.Instance | BindingFlags.NonPublic)

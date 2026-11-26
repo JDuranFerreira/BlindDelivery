@@ -18,6 +18,8 @@ namespace BlindDelivery.Core.Movement
         float launchVx;
         float slowRemaining;
         float slowFactor = 1f;
+        float climbRemaining;
+        const float ClimbSeconds = 0.35f;
         MovementState state = MovementState.Idle;
         int facing = 1;
 
@@ -74,6 +76,14 @@ namespace BlindDelivery.Core.Movement
                         turnRemaining = turnDuration;
                         motor.SetVelocity(0f, 0f);
                     }
+                    else if (sensor.StepAhead)
+                    {
+                        // A ramp or one-cell step: lift while still moving forward. The physics
+                        // world applies gravity on top of this velocity, so the lift outlasts it.
+                        state = MovementState.Climbing;
+                        climbRemaining = ClimbSeconds;
+                        motor.SetVelocity(facing * currentSpeed, currentSpeed * 2f);
+                    }
                     else if (!sensor.GroundAhead && !sensor.GroundBelow)
                     {
                         state = MovementState.Falling;
@@ -94,6 +104,12 @@ namespace BlindDelivery.Core.Movement
                         facing = -facing;
                         state = MovementState.Walking;
                     }
+                    break;
+
+                case MovementState.Climbing:
+                    motor.SetVelocity(facing * currentSpeed, currentSpeed * 2f);
+                    climbRemaining -= deltaTime;
+                    if (climbRemaining <= 0f) state = MovementState.Walking;
                     break;
 
                 case MovementState.Falling:
