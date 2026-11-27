@@ -46,23 +46,6 @@ namespace BlindDelivery.Core.Balance
         /// <summary>Maximum number of crates the deliveryman can carry (Box Capacity raises to this).</summary>
         public int MaxCrateCount { get; set; } = 5;
 
-        /// <summary>Point move cost per item type. Keyed by item type.</summary>
-        public IReadOnlyDictionary<ItemType, int> ItemMoveCosts { get; set; } =
-            new Dictionary<ItemType, int>
-            {
-                [ItemType.Ramp] = 5,
-                [ItemType.JumpPad] = 10,
-                [ItemType.BubbleGum] = 5,
-                [ItemType.AudioBeacon] = 8,
-                [ItemType.WindBreak] = 8,
-                [ItemType.Cardbox] = 10,
-                [ItemType.Bridge] = 5,
-                [ItemType.Crate] = 2,
-                [ItemType.Oil] = 5,
-                [ItemType.Spikes] = 0,
-                [ItemType.FallingObject] = 0,
-            };
-
         /// <summary>Cooldown length in seconds per item type. Keyed by item type.</summary>
         public IReadOnlyDictionary<ItemType, float> ItemCooldownSeconds { get; set; } =
             new Dictionary<ItemType, float>

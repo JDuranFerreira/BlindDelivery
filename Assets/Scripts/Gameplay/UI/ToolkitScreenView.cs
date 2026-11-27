@@ -72,13 +72,13 @@ namespace BlindDelivery.Gameplay.UI
             if (label != null) label.text = value;
         }
 
-        public Task ShowAsync(CancellationToken token = default)
+        public virtual Task ShowAsync(CancellationToken token = default)
         {
             Root?.RemoveFromClassList("screen-hidden");
             return Task.CompletedTask;
         }
 
-        public Task HideAsync(CancellationToken token = default)
+        public virtual Task HideAsync(CancellationToken token = default)
         {
             Root?.AddToClassList("screen-hidden");
             return Task.CompletedTask;

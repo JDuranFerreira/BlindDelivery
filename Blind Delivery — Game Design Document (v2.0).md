@@ -76,11 +76,13 @@
 ### Placement and movement
 
 - **One-handed flow:** tap an item in the toolbar, then tap the map to place it anywhere. No dragging from the toolbar is needed.
-- Items can be placed anywhere on the map as long as the spot is valid. Green ghost means valid. Red ghost means invalid (overlapping the floor, a wall or another object).
+- **Select a placed item:** tap it. It highlights; tap a valid map spot to move it there (same point cost as a drag), tap it again to deselect, or tap another item to switch. This also works after the item has already been repositioned.
+- Items can be placed anywhere on the map as long as the spot is valid. Green ghost means valid. Red ghost means invalid (overlapping the floor, a wall or another object). There is no rectangular map boundary: the only rejections are overlapping solids/objects and taps on the UI/HUD.
 - **Move at any time:** the player can press and hold a placed item and drag it to a new spot, including while the deliveryman is walking. This keeps the player constantly engaged.
-- **Item cooldown:** after an item is placed or moved, a small cooldown ring shows under the item. It cannot be moved again until the cooldown ends. This stops last-instant teleporting of a ramp under the deliveryman.
-- **Tool set per level:** each level grants a fixed set of tools (for example, 3 items) that the player moves around.
-- Cancel a placement with a long press on the ghost or by tapping outside the map.
+- **Item cooldown:** after an item is placed or moved, a small cooldown ring shows under the item. It cannot be moved again until the cooldown ends. This stops last-instant teleporting of a ramp under the deliveryman. Selecting it during the cooldown is allowed, but the move is blocked and the selected item is tinted red so the wait is legible.
+- **Tool set per level:** each level grants a fixed set of tool *types* (for example, Crate, Jump Pad and Cardbox). The player has exactly **one instance of each** granted type. Copies beyond the first come only from the **Items on Map** upgrade (§7), assigned in the pre-level menu.
+- **Cardbox side contact:** walking into the side of a cardbox squashes it flat so the deliveryman keeps walking in the same direction. A flat cardbox is inert and stays in the world as a grabbable item; picking it up and placing it again restores it to a full, functional cardbox. Landing on top still cushions the fall as before.
+- Cancel a placement with a long press on the ghost.
 
 **Implementation note:** all world physics uses the new 2D Physics Core (`Unity.U2D.Physics`), never legacy `Rigidbody2D`/`Collider2D`/`Physics2D`. The toolbar item icons (`sprite_crate*`) are UI-only and have no physics bodies.
 
@@ -127,7 +129,7 @@ Objects fall into two categories:
 
 - Each level has its own **fixed starting point pool**, set by the designer. Puzzle-style levels can have bigger pools than fast-paced ones, which makes the pool a level balancing tool.
 - Moving or placing an item drains a small fixed amount from the pool. The first placement of each item is free, and only moving it costs points.
-- Costs are fixed per item type so players can learn them.
+- Costs are fixed per item type and authored on the item definition; levels only choose which types exist, never their price.
 - Points floor at zero. They never cause a fail, and nothing adds points back.
 - The final score is whatever is left when the deliveryman reaches point B. Crates do not add points.
 - The pool is shown as a visible meter on the HUD.
@@ -169,7 +171,7 @@ Every level fits on one portrait screen. The grid is narrow and tall, roughly 8�
 **Game data (global, not per level):**
 
 - Safe Fall Height: 3 cells (may become 2 after balance testing)
-- point cost per item type
+- point cost per item type, authored once on each item definition (no per-level override)
 
 ### Progression
 
@@ -223,7 +225,7 @@ Every upgrade tier has two requirements. **Stars** act as a gate: the player mus
 
 | Upgrade | Max level | Effect | Credit cost curve |
 | --- | --- | --- | --- |
-| Items on Map | 5 | More tools active on the map at once | 100/250/500/1000/2000 |
+| Items on Map | 5 | +1 instance of a tool chosen in the pre-level menu per tier (one instance of each granted tool is free) | 100/250/500/1000/2000 |
 | Echolocation Range | 4 | +1.5m scan radius per level | 150/400/800/1600 |
 | Echolocation Refresh Rate | 4 | −0.25s scan interval per level (base 1.0s) | 150/400/800/1600 |
 | Echolocation Slow-Down | 3 | Lv1 unlocks the ledge slow. Lv2 and Lv3 make it stronger and longer | 200/600/1800 |
@@ -232,6 +234,13 @@ Every upgrade tier has two requirements. **Stars** act as a gate: the player mus
 | Haptic Sensitivity | 3 | Detects ledges 1 cell earlier per level | 100/300/900 |
 | Beacon Duration | 3 | +2s ping duration on top of the 1s base | 100/300/900 |
 | Cargo Insurance | 3 | 1 crate survives loss per run | 300/900/2700 |
+
+**Pre-level allocation:** Items on Map is owned globally but spent per level. Every level start
+(including replay and NEXT) opens a compact menu listing only the tool types that level grants.
+The player assigns exactly the number of purchased tiers as extra instances, may stack several on
+one type, and confirms with START at the bottom. The choice is saved globally and applies to every
+level granting that type; the menu always opens with the saved choice pre-selected so a replay is
+a quick confirm.
 
 **Star gates (implemented, starting values):** all star totals count the best result per level.
 Tier gates are 0/5/12/24/40 (Items on Map), 0/8/18/30 (Range and Refresh), 3/10/24 (Slow-Down,
@@ -248,13 +257,18 @@ The whole level is always visible in portrait. There is no pan and no zoom. Ever
 
 | Action | Gesture |
 | --- | --- |
-| Select item | Tap it in the toolbar |
+| Select item | Tap it in the toolbar, or tap a placed item to select it again |
 | Place item | Tap a valid spot on the map |
-| Move placed item | Press and hold it, then drag to a new spot |
-| Cancel placement | Long-press the ghost, or tap outside the map |
+| Move placed item | Press and hold it, then drag to a new spot; or select it with a tap and tap a valid spot |
+| Cancel placement | Long-press the ghost |
 | Settings / Shop | **SETTINGS** in the Main Menu; **SHOP** in the bottom action bar |
 
-**Toolbar (bottom):** shows the level's tools with icon and a cooldown ring under each placed item. Locked objects are greyed out, and tapping one opens the upgrade screen.
+**Toolbar (bottom):** shows the level's tools with icon, a cooldown ring under each placed item
+and the number of instances still available in each slot. A slot showing 0 is greyed out.
+Locked objects are greyed out, and tapping one opens the upgrade screen.
+
+**Carried boxes:** the three box sprites stack on the courier and mirror with him when he turns —
+both the sprite flip and the stack's horizontal offset follow the state machine's facing.
 
 **Implementation note:** every actionable button (toolbar tools, SHOP, CLOSE, REPLAY, NEXT)
 lives in one bottom action bar pinned near the bottom of the portrait screen. Verified in the live

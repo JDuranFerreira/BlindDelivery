@@ -32,6 +32,9 @@ namespace BlindDelivery.Core.UI
         /// <summary>Cooldown of one tool as a 0..1 fraction, for per-slot HUD feedback.</summary>
         float CooldownRatioFor(ItemType type);
 
+        /// <summary>Instances of this tool still available to place, after upgrades and placed copies.</summary>
+        int RemainingFor(ItemType type);
+
         /// <summary>Tool slots in the order shown in the HUD.</summary>
         IReadOnlyList<ItemType> Tools { get; }
 

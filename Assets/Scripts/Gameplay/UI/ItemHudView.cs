@@ -1,3 +1,5 @@
+using System.Threading;
+using System.Threading.Tasks;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.UI;
 using BlindDelivery.Gameplay.Levels;
@@ -26,6 +28,7 @@ namespace BlindDelivery.Gameplay.UI
         VisualElement cooldownFill;
         VisualElement pointsFill;
         readonly VisualElement[] toolCooldownFills = new VisualElement[6];
+        readonly Label[] toolCounts = new Label[6];
         Button shopButton;
         Button resetButton;
         IItemHudState state;
@@ -35,6 +38,17 @@ namespace BlindDelivery.Gameplay.UI
         float lastUiClick;
 
         public bool BlocksWorldInput => pointerOverToolbar || Time.unscaledTime - lastUiClick < 0.25f;
+
+        /// <summary>
+        /// A hidden HUD never receives PointerLeaveEvent. Clearing the latched toolbar flag on
+        /// every hide path is what lets world taps work again after an overlay closes.
+        /// </summary>
+        public override Task HideAsync(CancellationToken token = default)
+        {
+            pointerOverToolbar = false;
+            lastUiClick = 0f;
+            return base.HideAsync(token);
+        }
 
         public void Configure(SceneServiceBundle services)
         {
@@ -70,6 +84,7 @@ namespace BlindDelivery.Gameplay.UI
                 toolButtons[i] = Find<Button>("Tool" + i);
                 toolImages[i] = Find<Image>("ToolIcon" + i);
                 toolCooldownFills[i] = Find<VisualElement>("ToolCooldown" + i);
+                toolCounts[i] = Find<Label>("ToolCount" + i);
                 if (toolButtons[i] == null) continue;
 
                 toolButtons[i].clicked += () => OnToolClicked(index);
@@ -171,6 +186,7 @@ namespace BlindDelivery.Gameplay.UI
                     toolButtons[i].style.display = DisplayStyle.None;
                     if (toolCooldownFills[i] != null)
                         toolCooldownFills[i].style.width = new StyleLength(Length.Percent(0f));
+                    SetText(toolCounts[i], string.Empty);
                     continue;
                 }
 
@@ -181,10 +197,12 @@ namespace BlindDelivery.Gameplay.UI
                 // Availability comes from the factory built in ItemPlacementController.Start(),
                 // which runs AFTER this view's OnEnable binds the buttons. Refresh every frame so
                 // buttons unlock as soon as the tools exist instead of staying disabled forever.
-                bool available = state.IsToolAvailable(slotType);
+                bool available = state.IsToolAvailable(slotType) && state.RemainingFor(slotType) > 0;
                 toolButtons[i].SetEnabled(available);
                 if (available) toolButtons[i].RemoveFromClassList("unavailable");
                 else toolButtons[i].AddToClassList("unavailable");
+
+                SetText(toolCounts[i], state.RemainingFor(slotType).ToString());
 
                 if (state.SelectedTool == slotType) toolButtons[i].AddToClassList("selected");
                 else toolButtons[i].RemoveFromClassList("selected");

@@ -1,4 +1,7 @@
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Progress;
 
 namespace BlindDelivery.Core.Upgrades
@@ -27,6 +30,12 @@ namespace BlindDelivery.Core.Upgrades
     public interface IUpgradeService
     {
         int Level(UpgradeKind kind);
+
+        /// <summary>Extra instances the player assigned to one tool type in the pre-level menu.</summary>
+        int ToolExtra(ItemType type);
+
+        /// <summary>Saves a whole assignment; the total must equal the owned Items on Map tiers.</summary>
+        Task<bool> SetToolExtrasAsync(IReadOnlyDictionary<ItemType, int> extras);
 
         bool IsUnlocked(UpgradeKind kind, int level);
 

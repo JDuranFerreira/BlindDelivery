@@ -105,6 +105,19 @@ namespace BlindDelivery.Gameplay.Items
 
         public void AssignId(int id) => instanceId = id;
 
+        /// <summary>
+        /// The item definition is authoritative: a prefab's authored type can be stale after a
+        /// prefab is reused, so the factory overwrites it on every runtime instance.
+        /// </summary>
+        public void AssignType(ItemType value) => type = value;
+
+        /// <summary>Moves the visual and its physics shape together, so a tap-move stays put.</summary>
+        public void TeleportTo(Vector3 position)
+        {
+            transform.position = position;
+            Body?.TeleportTo(position);
+        }
+
         public void SetGhost(bool valid)
         {
             IsPlaced = false;
@@ -118,6 +131,17 @@ namespace BlindDelivery.Gameplay.Items
             IsPlaced = true;
             if (spriteRenderer != null) spriteRenderer.color = originalColor;
             if (body != null) body.enabled = true;
+            // A flattened cardbox becomes functional again when the player places it anew.
+            GetComponent<CardboxDestroyEffect>()?.Restore();
+        }
+
+        /// <summary>Tints a selected item; the red tint says its cooldown still blocks a move.</summary>
+        public void SetSelectionTint(bool selected, bool blocked)
+        {
+            if (spriteRenderer == null) return;
+            spriteRenderer.color = !selected ? originalColor
+                : blocked ? new Color(1f, 0.55f, 0.55f, 1f)
+                : new Color(0.6f, 0.9f, 1f, 1f);
         }
 
         /// <summary>Author it as a resting item (designer-placed instances start on the floor).</summary>

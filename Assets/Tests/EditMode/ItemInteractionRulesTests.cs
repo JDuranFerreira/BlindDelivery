@@ -78,6 +78,25 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void TouchesSide_TrueAtBoxEdgeWithinBand_FalseBeyondReachOrAbove()
+        {
+            var box = new InteractionFootprint(2f, 0.5f, 0f, 0.4f);
+            // Walking from the right: the courier's centre is one reach from the right edge.
+            Assert.IsTrue(ItemInteractionRules.TouchesSide(box, 3.1f, 0.2f, 0.6f, 0.25f));
+            Assert.IsTrue(ItemInteractionRules.TouchesSide(box, 0.9f, 0.2f, 0.6f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.TouchesSide(box, 4.5f, 0.2f, 0.6f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.TouchesSide(box, 3.1f, 1.2f, 0.6f, 0.25f));
+        }
+
+        [Test]
+        public void TouchesSide_ThinCushion_UsesShapeBandNotSpriteArt()
+        {
+            var box = new InteractionFootprint(2f, 0.4f, 0f, 0.08f);
+            Assert.IsTrue(ItemInteractionRules.TouchesSide(box, 2.85f, 0.04f, 0.5f, 0.25f));
+            Assert.IsFalse(ItemInteractionRules.TouchesSide(box, 2.85f, 0.9f, 0.5f, 0.25f));
+        }
+
+        [Test]
         public void SpeedFactor_SlowsWithGum_AndSpeedsWithOil()
         {
             GameBalance balance = Balance();

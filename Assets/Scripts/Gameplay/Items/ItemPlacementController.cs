@@ -45,6 +45,7 @@ namespace BlindDelivery.Gameplay.Items
         LevelConfig levelConfig;
         GuidanceItem ghost;
         GuidanceItem dragged;
+        GuidanceItem selected;
         Vector3 dragOrigin;
         Vector3 dragOffset;
         int nextInstanceId;
@@ -63,15 +64,39 @@ namespace BlindDelivery.Gameplay.Items
 
         public float CooldownSeconds(ItemType type) => CooldownFor(type);
 
+        IReadOnlyDictionary<ItemType, int> toolExtras = new Dictionary<ItemType, int>();
+
+        /// <summary>Per-type extra instances assigned in the pre-level allocation screen.</summary>
+        public void BindToolExtras(IReadOnlyDictionary<ItemType, int> extras)
+            => toolExtras = extras != null ? extras : new Dictionary<ItemType, int>();
+
+        /// <summary>Instances of this tool still placeable, counted from the authoritative placed list.</summary>
+        public int RemainingFor(ItemType type)
+            => ItemInventoryRules.RemainingFor(type, CountPlaced(type), toolExtras);
+
+        int CountPlaced(ItemType type)
+        {
+            int count = 0;
+            foreach (GuidanceItem item in placedItems)
+            {
+                if (item != null && item.IsPlaced && !item.StartsInLevel && item.Type == type) count++;
+            }
+            return count;
+        }
+
         /// <summary>First step of every fixed step, before the sensory scan (Tech Plan §4.1).</summary>
         public void TickCooldowns(float deltaTime)
         {
             cooldowns.Tick(deltaTime);
             foreach (GuidanceItem item in placedItems)
             {
+                if (item == null) continue;
                 float duration = CooldownFor(item.Type);
                 float ratio = duration > 0f ? Mathf.Clamp01(cooldowns.Remaining(item.InstanceId) / duration) : 0f;
                 item.SetCooldown(ratio);
+                // A dragged item is already tinted as an invalid/valid ghost; don't overwrite it.
+                if (item != dragged)
+                    item.SetSelectionTint(item == selected, cooldowns.IsActive(item.InstanceId));
             }
         }
 
@@ -135,6 +160,7 @@ namespace BlindDelivery.Gameplay.Items
             if (ghost != null) UnityEngine.Object.DestroyImmediate(ghost.gameObject);
             ghost = null;
             dragged = null;
+            selected = null;
             SelectedType = null;
             geometry?.Rebuild();
         }
@@ -284,6 +310,7 @@ namespace BlindDelivery.Gameplay.Items
         public void SelectType(ItemType type)
         {
             if (!IsToolSupported(type)) return;
+            if (!ItemInventoryRules.CanPlace(type, CountPlaced(type), toolExtras)) return;
             if (SelectedType == type)
             {
                 CancelSelection();
@@ -312,17 +339,36 @@ namespace BlindDelivery.Gameplay.Items
         void HandleTap(CoreVector2 screen)
         {
             if (pointerBlocker != null && pointerBlocker.BlocksWorldInput) return;
-            if (ghost == null)
+
+            Vector3 position = PointerWorld(screen);
+
+            // A tap on a placed item selects it (or toggles it off). This also lets the player
+            // re-select an item after repositioning, which previously required a toolbar round trip.
+            GuidanceItem hit = HitPlacedItem(position);
+            if (hit != null)
             {
-                if (SelectedType.HasValue) CancelSelection();
+                bool wasSelected = hit == selected;
+                CancelSelection();
+                if (!wasSelected) selected = hit;
                 return;
             }
 
-            Vector3 position = PointerWorld(screen);
-            if (IsOutsideLevel(position))
+            // With an item selected, a tap on the map moves it there for the normal point cost.
+            if (selected != null)
             {
-                // GDD §4: tapping outside the map cancels the pending placement.
-                CancelSelection();
+                if (cooldowns.IsActive(selected.InstanceId)) return;
+
+                // No level rectangle: only solid/object overlap and the UI gate reject a move.
+                Vector3 origin = selected.transform.position;
+                bool valid = IsValidPlacement(selected, position);
+                if (!valid) selected.transform.position = origin;
+                else MoveSelected(position);
+                return;
+            }
+
+            if (ghost == null)
+            {
+                if (SelectedType.HasValue) CancelSelection();
                 return;
             }
 
@@ -333,6 +379,12 @@ namespace BlindDelivery.Gameplay.Items
                 return;
             }
 
+            if (!ItemInventoryRules.CanPlace(ghost.Type, CountPlaced(ghost.Type), toolExtras))
+            {
+                CancelSelection();
+                return;
+            }
+
             ghost.Commit();
             placedItems.Add(ghost);
             cooldowns.Start(ghost.InstanceId, CooldownFor(ghost.Type));
@@ -340,6 +392,36 @@ namespace BlindDelivery.Gameplay.Items
             SettleOrDrop(ghost);
             ghost = null;
             SelectedType = null;
+        }
+
+        /// <summary>First placed item whose sprite bounds contain the pointer position.</summary>
+        GuidanceItem HitPlacedItem(Vector3 position)
+        {
+            for (int i = placedItems.Count - 1; i >= 0; i--)
+            {
+                GuidanceItem item = placedItems[i];
+                if (item != null && item.IsPlaced && item.WorldBounds.Contains(position)) return item;
+            }
+            return null;
+        }
+
+        void MoveSelected(Vector3 position)
+        {
+            if (!budget.TrySpend(CostFor(selected.Type))) return;
+
+            selected.TeleportTo(position);
+            selected.Commit();
+            cooldowns.Start(selected.InstanceId, CooldownFor(selected.Type));
+            selected.SetCooldown(1f);
+            SettleOrDrop(selected);
+            geometry?.Rebuild();
+            ClearSelection();
+        }
+
+        void ClearSelection()
+        {
+            if (selected != null) selected.SetSelectionTint(false, false);
+            selected = null;
         }
 
         void HandleHold(CoreVector2 screen)
@@ -360,6 +442,7 @@ namespace BlindDelivery.Gameplay.Items
                 if (bounds.Contains(position))
                 {
                     dragged = item;
+                    selected = item;
                     dragOrigin = item.transform.position;
                     dragOffset = dragOrigin - position;
                     item.SetGhost(false);
@@ -389,10 +472,12 @@ namespace BlindDelivery.Gameplay.Items
             }
             SettleOrDrop(dragged);
             dragged = null;
+            ClearSelection();
         }
 
         void CancelSelection()
         {
+            ClearSelection();
             if (ghost != null)
             {
                 Destroy(ghost.gameObject);
@@ -411,52 +496,44 @@ namespace BlindDelivery.Gameplay.Items
         }
 
         /// <summary>
-        /// A tap outside the map cancels placement. LevelBounds is only the union of solid floor
-        /// shapes, so use the same padding as the placement validity check — otherwise every
-        /// mid-air placement is treated as off-map and silently cancelled.
+        /// No level rectangle: a spot is rejected only when it overlaps level solids or another
+        /// placed item. The candidate transform is restored on exit so a rejected move never
+        /// teleports an item that is already in the world.
         /// </summary>
-        bool IsOutsideLevel(Vector3 position)
-        {
-            Bounds level = geometry != null ? geometry.LevelBounds : RectLevelGeometry.DefaultLevelBounds;
-            return position.x < level.min.x || position.x > level.max.x ||
-                   position.y < level.min.y - 2f || position.y > level.max.y + 3f;
-        }
-
         bool IsValidPlacement(GuidanceItem item, Vector3 position)
         {
             if (item == null) return false;
+            Vector3 original = item.transform.position;
             item.transform.position = position;
-
-            Bounds bounds = item.WorldBounds;
-            Bounds level = geometry != null ? geometry.LevelBounds : RectLevelGeometry.DefaultLevelBounds;
-            // Item pivots are bottom-centre, so the transform is not the item's centre. Compare the
-            // sprite bounds instead, allowing items to rest on (or stack above) the level surface.
-            if (bounds.center.x < level.min.x + 0.1f || bounds.center.x > level.max.x - 0.1f ||
-                bounds.center.y < level.min.y - 2f || bounds.center.y > level.max.y + 3f)
+            try
             {
-                return false;
-            }
+                Bounds bounds = item.WorldBounds;
 
-            foreach (float fx in new[] { 0.15f, 0.85f })
-            {
-                foreach (float fy in new[] { 0.15f, 0.85f })
+                foreach (float fx in new[] { 0.15f, 0.85f })
                 {
-                    float x = Mathf.Lerp(bounds.min.x, bounds.max.x, fx);
-                    float y = Mathf.Lerp(bounds.min.y, bounds.max.y, fy);
-                    if (geometry != null && geometry.Contains(x, y)) return false;
+                    foreach (float fy in new[] { 0.15f, 0.85f })
+                    {
+                        float x = Mathf.Lerp(bounds.min.x, bounds.max.x, fx);
+                        float y = Mathf.Lerp(bounds.min.y, bounds.max.y, fy);
+                        if (geometry != null && geometry.Contains(x, y)) return false;
+                    }
                 }
-            }
 
-            Bounds candidate = new Bounds(bounds.center, bounds.size - Vector3.one * 0.12f);
-            foreach (GuidanceItem other in placedItems)
+                Bounds candidate = new Bounds(bounds.center, bounds.size - Vector3.one * 0.12f);
+                foreach (GuidanceItem other in placedItems)
+                {
+                    if (other == item || !other.IsPlaced) continue;
+                    Bounds occupied = other.WorldBounds;
+                    var shrunk = new Bounds(occupied.center, occupied.size - Vector3.one * 0.12f);
+                    if (candidate.Intersects(shrunk)) return false;
+                }
+
+                return true;
+            }
+            finally
             {
-                if (other == item || !other.IsPlaced) continue;
-                Bounds occupied = other.WorldBounds;
-                var shrunk = new Bounds(occupied.center, occupied.size - Vector3.one * 0.12f);
-                if (candidate.Intersects(shrunk)) return false;
+                item.transform.position = original;
             }
-
-            return true;
         }
 
         Vector3 PointerWorld(CoreVector2 screen)
@@ -483,9 +560,10 @@ namespace BlindDelivery.Gameplay.Items
 
         int CostFor(ItemType type)
         {
+            // One source of truth: the item's own definition. Levels pick which item types are
+            // granted; they do not redefine what an item costs to move.
             ItemDefinitionData definition = DefinitionFor(type);
-            if (definition != null) return definition.MoveCost;
-            return data != null && data.ItemMoveCosts.TryGetValue(type, out int cost) ? cost : 0;
+            return definition != null ? definition.MoveCost : 0;
         }
 
         float CooldownFor(ItemType type)

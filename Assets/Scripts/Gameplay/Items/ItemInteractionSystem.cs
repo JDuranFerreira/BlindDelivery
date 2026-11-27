@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using BlindDelivery.Core.Audio;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Items;
+using BlindDelivery.Core.Movement;
 using BlindDelivery.Gameplay.Balance;
 using BlindDelivery.Gameplay.Movement;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace BlindDelivery.Gameplay.Items
         [SerializeField, Min(0f)] float horizontalReach = 0.6f;
         [SerializeField, Min(0f)] float centerReach = 0.2f;
         [SerializeField, Min(0f)] float topBand = 0.25f;
+        [SerializeField, Min(0f)] float sideBand = 0.25f;
 
         GameBalance balance;
         SimulationRunner runner;
@@ -81,6 +83,21 @@ namespace BlindDelivery.Gameplay.Items
                 if (!item.IsPlaced || !item.IsSettled) continue;
                 int id = item.InstanceId;
                 Bounds pad = InteractionBounds(item);
+
+                // A cardbox walked into from the side collapses before the movement probe runs,
+                // so WallAhead never turns the courier around. Top landings keep cushioning.
+                if (item.Type == ItemType.Cardbox)
+                {
+                    bool onTop = ItemInteractionRules.TouchesTop(
+                        Footprint(pad), x, y - halfHeight, horizontalReach, topBand);
+                    bool walking = runner.Machine.State == MovementState.Walking ||
+                                   runner.Machine.State == MovementState.Slowed;
+                    if (walking && !onTop && ItemInteractionRules.TouchesSide(
+                            Footprint(pad), x, y, horizontalReach, sideBand))
+                    {
+                        item.GetComponent<CardboxDestroyEffect>()?.CollapseFromSide();
+                    }
+                }
 
                 if (item.Type == ItemType.JumpPad)
                 {

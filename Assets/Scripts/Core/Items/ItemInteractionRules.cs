@@ -52,6 +52,17 @@ namespace BlindDelivery.Core.Items
             return feetY <= pad.MaxY + topBand && feetY >= pad.MinY - topBand * 2f;
         }
 
+        /// <summary>True when the courier walks into the side of a settled item's physics shape.</summary>
+        public static bool TouchesSide(
+            InteractionFootprint item, float centerX, float centerY, float horizontalReach, float sideBand)
+        {
+            if (centerY < item.MinY - sideBand || centerY > item.MaxY + sideBand) return false;
+
+            float left = item.CenterX - item.HalfWidth;
+            float right = item.CenterX + item.HalfWidth;
+            return Math.Abs(centerX - left) <= horizontalReach || Math.Abs(centerX - right) <= horizontalReach;
+        }
+
         /// <summary>True when the deliveryman's feet are on top of a guidance object.</summary>
         public static bool TouchesTop(
             InteractionFootprint item, float feetX, float feetY, float horizontalReach, float topBand)

@@ -6,6 +6,7 @@ using BlindDelivery.Core.Movement;
 using BlindDelivery.Core.Run;
 using BlindDelivery.Core.Scoring;
 using BlindDelivery.Gameplay.Balance;
+using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Levels;
 using BlindDelivery.Gameplay.UI;
@@ -142,6 +143,7 @@ namespace BlindDelivery.Gameplay.Movement
             machine = new DeliverymanStateMachine(deliverymanMotor, speed);
             machine.FallLanded += OnFallLanded;
             deliverymanMotor.GetComponent<DeliverymanView>()?.Configure(machine);
+            deliverymanMotor.GetComponentInChildren<CarriedCrateStack>()?.ConfigureFacing(machine);
 
             if (interactions == null) interactions = FindAnyObjectByType<ItemInteractionSystem>();
             if (itemController == null) itemController = FindAnyObjectByType<ItemPlacementController>();

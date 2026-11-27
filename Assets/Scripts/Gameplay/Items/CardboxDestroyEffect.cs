@@ -5,10 +5,10 @@ using UnityEngine;
 namespace BlindDelivery.Gameplay.Items
 {
     /// <summary>
-    /// Runs the cardboxDestroyAnimation after the deliveryman lands on a cardbox. Each frame's
-    /// visible height has a matching box shape height, so the collider collapses top-down with
-    /// the sprite and keeps supporting the character until the box is gone. Then the item is
-    /// removed from placement/geometry and the deliveryman falls to the floor normally.
+    /// Squashes a cardbox when the courier lands on it or walks into its side. The collider
+    /// follows the sprite frames, except for side contact where it becomes non-solid immediately
+    /// so the movement probe cannot report a wall and turn the courier around. The box stays in
+    /// the world as a flat, grabbable item; placing it again restores full function.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CardboxDestroyEffect : MonoBehaviour
@@ -23,32 +23,52 @@ namespace BlindDelivery.Gameplay.Items
         [SerializeField] Vector2 fullSize = Vector2.one;
 
         RectLevelGeometry geometry;
-        ItemPlacementController placement;
+        Sprite originalSprite;
         float elapsed;
         int lastFrame = -1;
         bool playing;
         bool finished;
+        bool instantNonSolid;
 
         void Awake()
         {
             if (animator == null) animator = GetComponent<Animator>();
             if (spriteRenderer == null) spriteRenderer = GetComponent<SpriteRenderer>();
             if (body == null) body = GetComponent<CoreBody2D>();
+            if (spriteRenderer != null) originalSprite = spriteRenderer.sprite;
             geometry = FindAnyObjectByType<RectLevelGeometry>();
-            placement = FindAnyObjectByType<ItemPlacementController>();
         }
 
-        /// <summary>Starts the destroy animation once, on a cushioned landing.</summary>
-        public void Play()
+        /// <summary>Starts the squash once, from a top landing.</summary>
+        public void Play() => Play(false);
+
+        /// <summary>
+        /// Side contact: stop being a solid before the movement probe runs this fixed step,
+        /// then play the same visual squash without growing the physics shape again.
+        /// </summary>
+        public void CollapseFromSide()
+        {
+            if (playing || finished) return;
+            Vector2 flat = new Vector2(fullSize.x, fullSize.y * FrameHeights[FrameHeights.Length - 1]);
+            body?.ResizeShape(flat);
+            body?.SetSolid(false);
+            geometry?.Rebuild();
+            Play(true);
+        }
+
+        void Play(bool keepShapeFlat)
         {
             if (playing || finished) return;
             playing = true;
+            instantNonSolid = keepShapeFlat;
             elapsed = 0f;
             lastFrame = -1;
             if (animator != null)
             {
                 // Cardbox_Destroy.anim is 0.5s; keep its frames in step with the box shape.
+                animator.enabled = true;
                 animator.speed = 0.5f / duration;
+                animator.ResetTrigger("Destroy");
                 animator.SetTrigger("Destroy");
             }
         }
@@ -63,8 +83,11 @@ namespace BlindDelivery.Gameplay.Items
             if (frame != lastFrame)
             {
                 lastFrame = frame;
-                body?.ResizeShape(new Vector2(fullSize.x, fullSize.y * FrameHeights[frame]));
-                geometry?.Rebuild();
+                if (!instantNonSolid)
+                {
+                    body?.ResizeShape(new Vector2(fullSize.x, fullSize.y * FrameHeights[frame]));
+                    geometry?.Rebuild();
+                }
             }
 
             if (t >= 1f) Finish();
@@ -74,10 +97,36 @@ namespace BlindDelivery.Gameplay.Items
         {
             playing = false;
             finished = true;
-            if (body != null) body.enabled = false;
-            if (spriteRenderer != null) spriteRenderer.enabled = false;
+            body?.ResizeShape(new Vector2(fullSize.x, fullSize.y * FrameHeights[FrameHeights.Length - 1]));
+            body?.SetSolid(false);
             if (animator != null) animator.enabled = false;
-            placement?.RemoveItem(GetComponent<GuidanceItem>());
+            // The flattened box stays visible, in the placement list and grabbable by the player.
+            geometry?.Rebuild();
+        }
+
+        /// <summary>Called when the item is committed again: it is a full, solid cardbox once more.</summary>
+        public void Restore()
+        {
+            if (!finished && !playing) return;
+
+            playing = false;
+            finished = false;
+            instantNonSolid = false;
+            elapsed = 0f;
+            lastFrame = -1;
+            body?.SetSolid(true);
+            body?.ResetShape();
+            if (spriteRenderer != null)
+            {
+                spriteRenderer.enabled = true;
+                spriteRenderer.sprite = originalSprite;
+            }
+            if (animator != null)
+            {
+                animator.enabled = true;
+                animator.ResetTrigger("Destroy");
+                animator.Play(0, 0, 0f);
+            }
             geometry?.Rebuild();
         }
     }

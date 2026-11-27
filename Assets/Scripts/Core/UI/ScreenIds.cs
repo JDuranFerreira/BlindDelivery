@@ -7,5 +7,6 @@ namespace BlindDelivery.Core.UI
         public const string Shop = "Shop";
         public const string Settings = "Settings";
         public const string Result = "Result";
+        public const string ExtraAllocation = "ExtraAllocation";
     }
 }

@@ -1,0 +1,14 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <ui:VisualElement name="AllocationRoot" class="allocation-root">
+        <ui:VisualElement name="SafeArea" class="safe-area allocation-safe-area">
+            <ui:VisualElement name="AllocationPanel" class="allocation-panel hud-panel">
+                <ui:Label name="AllocationTitle" text="EXTRA ITEMS" class="allocation-title hud-title" />
+                <ui:Label name="AllocationHint" text="Spend your Items on Map upgrades on this level's tools." class="allocation-hint hud-caption" />
+                <ui:ScrollView name="ToolList" class="allocation-list" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ActionBar" class="action-bar">
+                <ui:Button name="ConfirmAllocation" text="START" class="hud-button allocation-confirm" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

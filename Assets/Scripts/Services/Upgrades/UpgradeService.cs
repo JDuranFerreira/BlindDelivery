@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
+using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Progress;
 using BlindDelivery.Core.Save;
 using BlindDelivery.Core.Services;
@@ -74,6 +76,29 @@ namespace BlindDelivery.Services.Upgrades
 
         public bool IsUnlocked(UpgradeKind kind, int level)
             => level > 0 && Level(kind) >= level;
+
+        public int ToolExtra(ItemType type)
+        {
+            lock (gate)
+            {
+                progress.EnsureShape();
+                int index = (int)type;
+                return index >= 0 && index < progress.itemExtras.Length ? progress.itemExtras[index] : 0;
+            }
+        }
+
+        public async Task<bool> SetToolExtrasAsync(IReadOnlyDictionary<ItemType, int> extras)
+        {
+            int[] normalized = ProgressRules.NormalizeToolExtras(Level(UpgradeKind.ItemsOnMap), extras);
+            if (normalized == null) return false;
+
+            ProgressData working = save == null ? progress : await save.LoadAsync<ProgressData>(ProgressKey);
+            working.EnsureShape();
+            working.itemExtras = normalized;
+            if (save != null) await save.SaveAsync(ProgressKey, working);
+            lock (gate) progress = working;
+            return true;
+        }
 
         /// <summary>Legacy/test seam: sets a tier directly, bypassing the shop's gates.</summary>
         public void SetLevel(UpgradeKind kind, int level)

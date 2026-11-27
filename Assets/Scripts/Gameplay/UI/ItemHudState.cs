@@ -44,6 +44,8 @@ namespace BlindDelivery.Gameplay.UI
         // Availability comes from the factory, so adding a tool never edits this adapter.
         public bool IsToolAvailable(ItemType type) => items != null && items.IsToolSupported(type);
 
+        public int RemainingFor(ItemType type) => items != null ? items.RemainingFor(type) : 0;
+
         public float ToolCooldownRatio => SelectedTool.HasValue ? CooldownRatioFor(SelectedTool.Value) : 0f;
 
         public float CooldownRatioFor(ItemType type)

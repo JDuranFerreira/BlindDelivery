@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BlindDelivery.Core.Movement;
 using BlindDelivery.Core.Run;
 using BlindDelivery.Gameplay.Physics;
 using BlindDelivery.Gameplay.UI;
@@ -16,11 +17,15 @@ namespace BlindDelivery.Gameplay.Crates
     {
         [SerializeField] Transform anchor;
         [SerializeField] GameObject boxPrefab;
+        [SerializeField] Sprite[] boxSprites;
         [SerializeField, Min(0.01f)] float boxHeight = 0.5f;
         [SerializeField] int sortingOrder = 2;
 
         readonly List<GameObject> boxes = new List<GameObject>();
         RunContextProvider runs;
+        IMovementStateProvider facing;
+        float anchorHomeX;
+        bool anchorHomeCaptured;
 
         public int BoxCount => boxes.Count;
 
@@ -29,17 +34,69 @@ namespace BlindDelivery.Gameplay.Crates
             runs = services.Runs;
         }
 
+        /// <summary>Shares the courier's facing source so carried boxes mirror with him.</summary>
+        public void ConfigureFacing(IMovementStateProvider provider)
+        {
+            facing = provider;
+        }
+
         /// <summary>Editor/test wiring for the fixed point and the box prefab.</summary>
-        public void Configure(Transform stackAnchor, GameObject prefab, float height = 0.5f)
+        public void Configure(Transform stackAnchor, GameObject prefab, float height = 0.5f,
+            Sprite[] sprites = null)
         {
             anchor = stackAnchor;
             boxPrefab = prefab;
+            boxSprites = sprites;
             boxHeight = Mathf.Max(0.01f, height);
         }
 
+        /// <summary>
+        /// One prefab, different-looking boxes: cycle the authored sprites so the first three
+        /// crates are distinct and any extra crates repeat them in order.
+        /// </summary>
+        public static Sprite SpriteFor(int index, Sprite[] sprites)
+            => sprites == null || sprites.Length == 0 ? null : sprites[index % sprites.Length];
+
         void Awake()
         {
+            CaptureAnchorHome();
             SyncTo(CurrentCount);
+        }
+
+        void LateUpdate()
+        {
+            if (facing != null) ApplyFacing(facing.Facing);
+        }
+
+        void CaptureAnchorHome()
+        {
+            if (anchorHomeCaptured || anchor == null) return;
+            anchorHomeX = anchor.localPosition.x;
+            anchorHomeCaptured = true;
+        }
+
+        /// <summary>
+        /// Mirrors the carried stack with the courier: both the box sprites and the anchor's
+        /// horizontal offset follow the state machine's facing, never the wind or input directly.
+        /// </summary>
+        public void ApplyFacing(int facingDirection)
+        {
+            CaptureAnchorHome();
+            bool facingLeft = facingDirection < 0;
+
+            if (anchor != null)
+            {
+                Vector3 position = anchor.localPosition;
+                position.x = facingLeft ? -Mathf.Abs(anchorHomeX) : Mathf.Abs(anchorHomeX);
+                anchor.localPosition = position;
+            }
+
+            foreach (GameObject box in boxes)
+            {
+                if (box == null) continue;
+                SpriteRenderer renderer = box.GetComponent<SpriteRenderer>();
+                if (renderer != null) renderer.flipX = facingLeft;
+            }
         }
 
         void Update()
@@ -100,7 +157,13 @@ namespace BlindDelivery.Gameplay.Crates
                 box.name = "CarriedBox_" + (boxes.Count + 1);
                 box.transform.localPosition = new Vector3(0f, boxes.Count * boxHeight, 0f);
                 SpriteRenderer renderer = box.GetComponent<SpriteRenderer>();
-                if (renderer != null) renderer.sortingOrder = sortingOrder;
+                Sprite sprite = SpriteFor(boxes.Count, boxSprites);
+                if (renderer != null)
+                {
+                    if (sprite != null) renderer.sprite = sprite;
+                    renderer.sortingOrder = sortingOrder;
+                    renderer.flipX = facing != null && facing.Facing < 0;
+                }
                 boxes.Add(box);
             }
         }

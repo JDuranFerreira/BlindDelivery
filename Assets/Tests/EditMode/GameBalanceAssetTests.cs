@@ -38,7 +38,6 @@ namespace BlindDelivery.Tests.EditMode
             GameBalance balance = asset.ToGameBalance();
             foreach (ItemType type in (ItemType[])System.Enum.GetValues(typeof(ItemType)))
             {
-                Assert.That(balance.ItemMoveCosts.ContainsKey(type), Is.True, $"Missing move cost for {type}");
                 Assert.That(balance.ItemCooldownSeconds.ContainsKey(type), Is.True, $"Missing cooldown for {type}");
             }
         }

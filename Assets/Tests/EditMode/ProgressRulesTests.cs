@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Progress;
 using BlindDelivery.Core.Save;
 using BlindDelivery.Core.Upgrades;
@@ -111,6 +112,36 @@ namespace BlindDelivery.Tests.EditMode
             Assert.That(progress.upgradeLevels[0], Is.EqualTo(1));
             Assert.That(progress.upgradeLevels[1], Is.EqualTo(2));
             Assert.That(progress.completedLevels, Is.Not.Null);
+        }
+
+        [Test]
+        public void ToolExtras_MigratesOldSaveWithoutChangingExistingValues()
+        {
+            var progress = new ProgressData { itemExtras = new[] { 2, 1 } };
+
+            progress.EnsureShape();
+
+            Assert.That(progress.itemExtras.Length, Is.EqualTo(ProgressData.ToolTypeCount));
+            Assert.That(progress.itemExtras[0], Is.EqualTo(2));
+            Assert.That(progress.itemExtras[1], Is.EqualTo(1));
+        }
+
+        [Test]
+        public void NormalizeToolExtras_SpendsExactlyTheOwnedTiers()
+        {
+            var extras = new Dictionary<ItemType, int>
+            {
+                [ItemType.Crate] = 2,
+                [ItemType.JumpPad] = 1,
+            };
+
+            int[] saved = ProgressRules.NormalizeToolExtras(3, extras);
+
+            Assert.That(saved, Is.Not.Null);
+            Assert.That(saved[(int)ItemType.Crate], Is.EqualTo(2));
+            Assert.That(saved[(int)ItemType.JumpPad], Is.EqualTo(1));
+            Assert.That(ProgressRules.NormalizeToolExtras(2, extras), Is.Null);
+            Assert.That(ProgressRules.NormalizeToolExtras(3, null), Is.Null);
         }
     }
 }

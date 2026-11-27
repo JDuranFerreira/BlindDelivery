@@ -1,5 +1,9 @@
+using System.Collections.Generic;
 using System.Threading.Tasks;
+using BlindDelivery.Core.Balance;
+using BlindDelivery.Core.Items;
 using BlindDelivery.Core.UI;
+using BlindDelivery.Core.Upgrades;
 using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Sensory;
@@ -78,6 +82,10 @@ namespace BlindDelivery.Gameplay.Levels
                 await Awaitable.NextFrameAsync();
             }
 
+            // Items on Map are owned outside levels. Spend them on this level's tools before the
+            // prefab exists, so prep cannot tick behind the menu. Time is frozen during the wait.
+            await ShowAllocationAsync(prefab);
+
             current = Instantiate(prefab, transform);
             current.name = levelId;
             ComposeLevelInstance();
@@ -85,6 +93,39 @@ namespace BlindDelivery.Gameplay.Levels
             BindHostSystems();
             CurrentLevelId = levelId;
             return true;
+        }
+
+        async Task ShowAllocationAsync(GameObject prefab)
+        {
+            IReadOnlyList<ItemType> tools = GrantedTools(prefab);
+            if (tools.Count == 0 || services == null || services.Upgrades == null ||
+                services.Upgrades.Level(UpgradeKind.ItemsOnMap) <= 0) return;
+
+            ExtraAllocationScreenView view = FindAnyObjectByType<ExtraAllocationScreenView>();
+            if (view == null || ui == null) return;
+
+            var confirmed = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            view.Prepare(tools, _ => confirmed.TrySetResult(true));
+            await ui.PushAsync(ScreenIds.ExtraAllocation);
+
+            float previousScale = Time.timeScale;
+            Time.timeScale = 0f;
+            try { await confirmed.Task; }
+            finally { Time.timeScale = previousScale; }
+        }
+
+        static IReadOnlyList<ItemType> GrantedTools(GameObject prefab)
+        {
+            var tools = new List<ItemType>();
+            Level level = prefab != null ? prefab.GetComponentInChildren<Level>(true) : null;
+            if (level == null || level.Data == null) return tools;
+
+            foreach (ItemDefinitionAsset tool in level.Data.Tools)
+            {
+                if (tool == null || tool.Prefab == null || tool.Usage != ItemUsage.Guidance) continue;
+                if (!tools.Contains(tool.Type)) tools.Add(tool.Type);
+            }
+            return tools;
         }
 
         /// <summary>
@@ -109,7 +150,16 @@ namespace BlindDelivery.Gameplay.Levels
         {
             // Placement first: it registers the new level's authored items as solids.
             foreach (ItemPlacementController system in FindObjectsByType<ItemPlacementController>(FindObjectsSortMode.None))
+            {
                 system.BindLevel();
+                var extras = new Dictionary<ItemType, int>();
+                if (services != null && services.Upgrades != null)
+                {
+                    foreach (ItemType type in system.SupportedTypes)
+                        extras[type] = services.Upgrades.ToolExtra(type);
+                }
+                system.BindToolExtras(extras);
+            }
             foreach (ItemInteractionSystem system in FindObjectsByType<ItemInteractionSystem>(FindObjectsSortMode.None))
                 system.BindLevel();
             foreach (SensorySystem system in FindObjectsByType<SensorySystem>(FindObjectsSortMode.None))

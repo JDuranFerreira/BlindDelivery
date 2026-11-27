@@ -59,18 +59,6 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void ItemMoveCosts_AreDefinedForEveryItemType()
-        {
-            var balance = new GameBalance();
-            foreach (ItemType type in (ItemType[])Enum.GetValues(typeof(ItemType)))
-            {
-                Assert.That(balance.ItemMoveCosts.ContainsKey(type), Is.True,
-                    $"Missing move cost for {type}");
-                Assert.That(balance.ItemMoveCosts[type], Is.GreaterThanOrEqualTo(0));
-            }
-        }
-
-        [Test]
         public void ItemCooldownSeconds_AreDefinedForEveryItemType()
         {
             var balance = new GameBalance();

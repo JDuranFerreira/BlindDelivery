@@ -45,27 +45,25 @@ namespace BlindDelivery.Gameplay.Balance
         [Header("Items")]
         [SerializeField] ItemTuning[] items =
         {
-            new ItemTuning { type = ItemType.Ramp, moveCost = 5, cooldownSeconds = 1f },
-            new ItemTuning { type = ItemType.JumpPad, moveCost = 10, cooldownSeconds = 2f },
-            new ItemTuning { type = ItemType.BubbleGum, moveCost = 5, cooldownSeconds = 0.5f },
-            new ItemTuning { type = ItemType.AudioBeacon, moveCost = 8, cooldownSeconds = 3f },
-            new ItemTuning { type = ItemType.WindBreak, moveCost = 8, cooldownSeconds = 1f },
-            new ItemTuning { type = ItemType.Cardbox, moveCost = 10, cooldownSeconds = 2f },
-            new ItemTuning { type = ItemType.Bridge, moveCost = 5, cooldownSeconds = 1f },
-            new ItemTuning { type = ItemType.Crate, moveCost = 2, cooldownSeconds = 0.5f },
-            new ItemTuning { type = ItemType.Oil, moveCost = 5, cooldownSeconds = 0.5f },
-            new ItemTuning { type = ItemType.Spikes, moveCost = 0, cooldownSeconds = 0f },
-            new ItemTuning { type = ItemType.FallingObject, moveCost = 0, cooldownSeconds = 0f },
+            new ItemTuning { type = ItemType.Ramp, cooldownSeconds = 1f },
+            new ItemTuning { type = ItemType.JumpPad, cooldownSeconds = 2f },
+            new ItemTuning { type = ItemType.BubbleGum, cooldownSeconds = 0.5f },
+            new ItemTuning { type = ItemType.AudioBeacon, cooldownSeconds = 3f },
+            new ItemTuning { type = ItemType.WindBreak, cooldownSeconds = 1f },
+            new ItemTuning { type = ItemType.Cardbox, cooldownSeconds = 2f },
+            new ItemTuning { type = ItemType.Bridge, cooldownSeconds = 1f },
+            new ItemTuning { type = ItemType.Crate, cooldownSeconds = 0.5f },
+            new ItemTuning { type = ItemType.Oil, cooldownSeconds = 0.5f },
+            new ItemTuning { type = ItemType.Spikes, cooldownSeconds = 0f },
+            new ItemTuning { type = ItemType.FallingObject, cooldownSeconds = 0f },
         };
 
         /// <summary>Builds the pure-C# <see cref="GameBalance"/> from this asset's fields.</summary>
         public GameBalance ToGameBalance()
         {
-            var moveCosts = new Dictionary<ItemType, int>();
             var cooldowns = new Dictionary<ItemType, float>();
             foreach (ItemTuning tuning in items)
             {
-                moveCosts[tuning.type] = tuning.moveCost;
                 cooldowns[tuning.type] = tuning.cooldownSeconds;
             }
 
@@ -82,7 +80,6 @@ namespace BlindDelivery.Gameplay.Balance
                 SpeedEffectSeconds = speedEffectSeconds,
                 BaseCrateCount = baseCrateCount,
                 MaxCrateCount = maxCrateCount,
-                ItemMoveCosts = moveCosts,
                 ItemCooldownSeconds = cooldowns,
             };
         }
@@ -91,7 +88,6 @@ namespace BlindDelivery.Gameplay.Balance
         public struct ItemTuning
         {
             public ItemType type;
-            [Min(0)] public int moveCost;
             [Min(0)] public float cooldownSeconds;
         }
     }

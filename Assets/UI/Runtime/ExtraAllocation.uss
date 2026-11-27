@@ -1,0 +1,75 @@
+/* Pre-level extra item allocation. Common.uss owns the shared action bar and look. */
+
+.allocation-root {
+    flex-grow: 1;
+    pointer-events: auto;
+    align-items: center;
+    justify-content: center;
+    background-color: rgb(4, 7, 12);
+}
+
+.allocation-safe-area {
+    flex-grow: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.allocation-panel {
+    width: 75%;
+    height: 70%;
+    padding: 10px;
+    border-radius: 12px;
+    align-items: stretch;
+}
+
+.allocation-title {
+    font-size: 16px;
+    -unity-text-align: middle-center;
+    margin-bottom: 2px;
+}
+
+.allocation-hint {
+    font-size: 9px;
+    margin-bottom: 6px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.allocation-list {
+    flex-grow: 1;
+    min-height: 0;
+}
+
+.allocation-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 40px;
+    padding: 3px 5px;
+    margin-bottom: 3px;
+    background-color: rgba(255, 255, 255, 0.05);
+    border-radius: 5px;
+}
+
+.allocation-name {
+    font-size: 12px;
+    width: 46%;
+}
+
+.allocation-step {
+    width: 18%;
+    height: 30px;
+    font-size: 14px;
+}
+
+.allocation-count {
+    font-size: 14px;
+    width: 18%;
+    -unity-text-align: middle-center;
+}
+
+.allocation-confirm {
+    width: 100%;
+    height: 100%;
+    font-size: 12px;
+}

@@ -223,7 +223,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Crates.CarriedCrateStack
   anchor: {fileID: 5134851062885074990}
-  boxPrefab: {fileID: 3237321120762958511, guid: b8ef88c936c105348a30bf620de09227, type: 3}
+  boxPrefab: {fileID: 2515827912785987357, guid: 355e1667bb966e04690f2613e8c2bb42, type: 3}
+  boxSprites:
+  - {fileID: 1881495836, guid: 0dac61ad829e1224ca01bbd2c8f84d8b, type: 3}
+  - {fileID: 2049287193, guid: 0dac61ad829e1224ca01bbd2c8f84d8b, type: 3}
+  - {fileID: -928081739, guid: 0dac61ad829e1224ca01bbd2c8f84d8b, type: 3}
   boxHeight: 0.5
   sortingOrder: 2
 --- !u!1 &7472187720989186224

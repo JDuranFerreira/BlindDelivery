@@ -50,6 +50,7 @@ namespace BlindDelivery.Gameplay.Items
             }
 
             item.AssignId(instanceId);
+            item.AssignType(type);
             return item;
         }
     }

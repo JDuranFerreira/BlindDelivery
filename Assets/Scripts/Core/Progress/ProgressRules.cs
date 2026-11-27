@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Save;
 using BlindDelivery.Core.Upgrades;
 
@@ -55,6 +57,28 @@ namespace BlindDelivery.Core.Progress
             progress.credits -= definition.CreditCosts[progress.upgradeLevels[index]];
             progress.upgradeLevels[index]++;
             return true;
+        }
+
+        /// <summary>
+        /// Normalizes a saved tool allocation into the enum-indexed save array. Returns null when
+        /// the assignment does not spend exactly the owned Items on Map tiers, so a corrupt menu
+        /// result can never grant free instances.
+        /// </summary>
+        public static int[] NormalizeToolExtras(int ownedTiers, IReadOnlyDictionary<ItemType, int> extras)
+        {
+            if (extras == null || ownedTiers < 0) return null;
+
+            int[] result = new int[ProgressData.ToolTypeCount];
+            int total = 0;
+            foreach (KeyValuePair<ItemType, int> pair in extras)
+            {
+                int index = (int)pair.Key;
+                if (index < 0 || index >= result.Length || pair.Value < 0) return null;
+                result[index] = pair.Value;
+                total += pair.Value;
+            }
+
+            return total == ownedTiers ? result : null;
         }
 
         /// <summary>First completion pays; a replay is recognised and silently pays nothing.</summary>
