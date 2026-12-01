@@ -34,6 +34,8 @@ namespace BlindDelivery.Gameplay.Balance
         [Header("Speed objects")]
         [SerializeField] float bubbleGumSpeedFactor = 0.5f;
         [SerializeField] float oilSpeedFactor = 1.5f;
+        [SerializeField] float bubbleGumDurationSeconds = 1f;
+        [SerializeField] float oilDurationSeconds = 1f;
         [SerializeField] float speedEffectSeconds = 1f;
 
         [Header("Crates")]
@@ -77,6 +79,8 @@ namespace BlindDelivery.Gameplay.Balance
                 JumppadForwardSpeedFactor = jumppadForwardSpeedFactor,
                 BubbleGumSpeedFactor = bubbleGumSpeedFactor,
                 OilSpeedFactor = oilSpeedFactor,
+                BubbleGumDurationSeconds = bubbleGumDurationSeconds,
+                OilDurationSeconds = oilDurationSeconds,
                 SpeedEffectSeconds = speedEffectSeconds,
                 BaseCrateCount = baseCrateCount,
                 MaxCrateCount = maxCrateCount,

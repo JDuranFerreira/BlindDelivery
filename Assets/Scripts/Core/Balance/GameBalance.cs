@@ -37,7 +37,13 @@ namespace BlindDelivery.Core.Balance
         /// <summary>Oil speeds the courier up to this multiple of walking speed.</summary>
         public float OilSpeedFactor { get; set; } = 1.5f;
 
-        /// <summary>How long a speed effect lasts after leaving the object.</summary>
+        /// <summary>How long Bubble Gum's slow effect lasts after leaving the object.</summary>
+        public float BubbleGumDurationSeconds { get; set; } = 1f;
+
+        /// <summary>How long Oil's speed-up effect lasts after leaving the object.</summary>
+        public float OilDurationSeconds { get; set; } = 1f;
+
+        /// <summary>Legacy shared duration; prefer the per-item values above.</summary>
         public float SpeedEffectSeconds { get; set; } = 1f;
 
         /// <summary>Base number of crates the deliveryman starts each run with.</summary>

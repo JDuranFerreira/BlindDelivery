@@ -138,11 +138,17 @@ namespace BlindDelivery.Gameplay.Items
                 switch (item.Type)
                 {
                     case ItemType.BubbleGum:
+                        if (!latchedSpeed.Add(id)) break;
+                        runner.Machine.ApplySpeed(
+                            ItemInteractionRules.SpeedFactor(balance, item.Type),
+                            balance.BubbleGumDurationSeconds);
+                        break;
+
                     case ItemType.Oil:
                         if (!latchedSpeed.Add(id)) break;
                         runner.Machine.ApplySpeed(
                             ItemInteractionRules.SpeedFactor(balance, item.Type),
-                            balance.SpeedEffectSeconds);
+                            balance.OilDurationSeconds);
                         break;
 
                     case ItemType.Spikes:
