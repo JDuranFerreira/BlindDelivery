@@ -18,4 +18,5 @@ MonoBehaviour:
   backgroundSprite: {fileID: 21300000, guid: 70e97e7cb7f4b6149a6590781c79c04a, type: 3}
   requiredStars: 0
   levelIds:
-  - MountainsTraining
+  - MountainsTraining1
+  - MountainsTraining2

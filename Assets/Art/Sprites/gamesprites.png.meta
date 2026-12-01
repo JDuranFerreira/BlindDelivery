@@ -235,7 +235,7 @@ TextureImporter:
         x: 96
         y: 18
         width: 32
-        height: 64
+        height: 63
       alignment: 9
       pivot: {x: 0.5, y: 0.35}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -470,6 +470,50 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
+    - serializedVersion: 2
+      name: strite_falling_spikes
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 64
+        width: 32
+        height: 16
+      alignment: 2
+      pivot: {x: 0.5, y: 1}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ad561d6103d93a14999d79632b8de2f1
+      internalID: -409242123
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: sprite_spikes
+      rect:
+        serializedVersion: 2
+        x: 16
+        y: 16
+        width: 32
+        height: 16
+      alignment: 7
+      pivot: {x: 0.5, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: a9c453c0de8992e44839a60f71ca515d
+      internalID: 552411484
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
@@ -521,7 +565,9 @@ TextureImporter:
       sprite_ground_Middle: 657786198
       sprite_ground_ramp: 197673880
       sprite_jumppad: 189198820
+      sprite_spikes: 552411484
       sprite_wallbounce: 316812026
+      strite_falling_spikes: -409242123
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

@@ -23,7 +23,7 @@ namespace BlindDelivery.Gameplay.Levels
     {
         public const string LevelsResourceFolder = "Levels/";
 
-        [SerializeField] string startLevelId = "MountainsTraining";
+        [SerializeField] string startLevelId = "MountainsTraining1";
 
         UIManager ui;
         SceneServiceBundle services;

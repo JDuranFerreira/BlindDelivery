@@ -55,5 +55,11 @@ namespace BlindDelivery.Core.Levels
 
             return false;
         }
+
+        /// <summary>
+        /// If true, the level intentionally requires the player to move items at runtime
+        /// (e.g. pick up and re-place a crate). The headless solvability validator will skip it.
+        /// </summary>
+        public bool SkipSolvabilityCheck { get; set; } = false;
     }
 }

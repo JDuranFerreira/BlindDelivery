@@ -42,7 +42,15 @@ namespace BlindDelivery.Editor
         {
             if (template == null)
             {
-                template = AssetDatabase.LoadAssetAtPath<LevelData>(LevelsFolder + "/Level01.asset");
+                template = AssetDatabase.LoadAssetAtPath<LevelData>(LevelsFolder + "/MountainsTraining 1.asset");
+                if (template == null)
+                {
+                    string[] guids = AssetDatabase.FindAssets("t:LevelData", new[] { LevelsFolder });
+                    if (guids.Length > 0)
+                    {
+                        template = AssetDatabase.LoadAssetAtPath<LevelData>(AssetDatabase.GUIDToAssetPath(guids[0]));
+                    }
+                }
             }
 
             SceneView.duringSceneGui += DrawGuides;
@@ -174,6 +182,31 @@ namespace BlindDelivery.Editor
             PrefabUtility.SaveAsPrefabAsset(contents, prefabPath);
             PrefabUtility.UnloadPrefabContents(contents);
             AssetDatabase.SaveAssets();
+
+            // GDD §6: a newly authored level must be reachable through the NEXT action.
+            WorldData world = WorldRoute.WorldFor(source.Id);
+            if (world != null)
+            {
+                SerializedObject worldSerialized = new SerializedObject(world);
+                SerializedProperty ids = worldSerialized.FindProperty("levelIds");
+                bool registered = false;
+                for (int i = 0; i < ids.arraySize; i++)
+                {
+                    if (ids.GetArrayElementAtIndex(i).stringValue == name)
+                    {
+                        registered = true;
+                        break;
+                    }
+                }
+                if (!registered)
+                {
+                    ids.InsertArrayElementAtIndex(ids.arraySize);
+                    ids.GetArrayElementAtIndex(ids.arraySize - 1).stringValue = name;
+                    worldSerialized.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(world);
+                    AssetDatabase.SaveAssets();
+                }
+            }
 
             if (openScene)
             {

@@ -46,6 +46,13 @@ namespace BlindDelivery.Editor
                     if (data == null) continue;
                     LevelConfig config = data.ToLevelConfig();
 
+                    // Skip levels that require runtime item movement (e.g. move a crate during play).
+                    if (config.SkipSolvabilityCheck)
+                    {
+                        Debug.Log("[Solvability] " + config.Id + " - skipped (requires runtime item moves).");
+                        continue;
+                    }
+
                     string prefabPath = "Assets/Resources/" + LevelHost.LevelsResourceFolder + config.Id + ".prefab";
                     GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
                     if (prefab == null)

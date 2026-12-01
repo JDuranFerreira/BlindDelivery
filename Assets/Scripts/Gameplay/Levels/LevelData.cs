@@ -33,8 +33,11 @@ namespace BlindDelivery.Gameplay.Levels
         [SerializeField] ItemDefinitionAsset[] tools = Array.Empty<ItemDefinitionAsset>();
         [SerializeField] ItemDefinitionAsset[] fixtures = Array.Empty<ItemDefinitionAsset>();
         [SerializeField] ReferencePlacement[] referenceSolution = Array.Empty<ReferencePlacement>();
+        [SerializeField] bool skipSolvabilityCheck = false;
 
         public string Id => id;
+
+        public bool SkipSolvabilityCheck => skipSolvabilityCheck;
 
         public IReadOnlyList<ItemDefinitionAsset> Tools => tools;
 
@@ -68,6 +71,7 @@ namespace BlindDelivery.Gameplay.Levels
                 PrepCountdownSeconds = prepCountdownSeconds,
                 DeliverymanSpeed = deliverymanSpeed,
                 Tools = definitions,
+                SkipSolvabilityCheck = skipSolvabilityCheck,
             };
         }
 

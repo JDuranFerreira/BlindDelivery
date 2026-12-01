@@ -46,11 +46,11 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
-        public void MountainsTraining_SpawnsDeliverymanOnStartPoint()
+        public void MountainsTraining1_SpawnsDeliverymanOnStartPoint()
         {
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(
-                "Assets/Resources/Levels/MountainsTraining.prefab");
-            Assert.That(prefab, Is.Not.Null, "MountainsTraining prefab is missing.");
+                "Assets/Resources/Levels/MountainsTraining1.prefab");
+            Assert.That(prefab, Is.Not.Null, "MountainsTraining1 prefab is missing.");
             instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
             Level level = instance.GetComponent<Level>();
 
@@ -58,6 +58,31 @@ namespace BlindDelivery.Tests.EditMode
 
             Assert.That(deliveryman, Is.Not.Null);
             Assert.That(deliveryman.transform.position, Is.EqualTo(level.StartPoint.position));
+        }
+
+        [Test]
+        public void HazardPrefabs_AreAuthoredTriggerLevelObjects()
+        {
+            string[] paths =
+            {
+                "Assets/Prefabs/Levels/LevelBuilder/sprite_Spikes.prefab",
+                "Assets/Prefabs/Levels/LevelBuilder/sprite_FallingObject.prefab",
+            };
+
+            foreach (string path in paths)
+            {
+                GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+                Assert.That(prefab, Is.Not.Null, path + " is missing.");
+                var item = prefab.GetComponent<BlindDelivery.Gameplay.Items.GuidanceItem>();
+                Assert.That(item, Is.Not.Null, path + " has no GuidanceItem.");
+                Assert.That(item.StartsInLevel, Is.True,
+                    path + " must be registered as an authored level item so interactions see it.");
+
+                var core = prefab.GetComponent<BlindDelivery.Gameplay.Physics.CoreBody2D>();
+                Assert.That(core, Is.Not.Null, path + " has no CoreBody2D.");
+                Assert.That(new SerializedObject(core).FindProperty("isTrigger").boolValue, Is.True,
+                    path + " must be a hazard trigger, not a solid platform.");
+            }
         }
     }
 }

@@ -120,7 +120,12 @@ namespace BlindDelivery.Gameplay.Items
 
                 bool touching = ItemInteractionRules.TouchesTop(
                     Footprint(pad), x, y - halfHeight, horizontalReach, topBand);
-                if (!touching)
+                // Level hazards are triggers the courier walks through, not objects he lands on.
+                // A top-only probe misses them at body height, which is exactly where they sit.
+                bool levelHazard = item.Type == ItemType.Spikes || item.Type == ItemType.FallingObject;
+                bool bodyTouching = levelHazard && ItemInteractionRules.OverlapsBody(
+                    Footprint(pad), x, y, halfHeight, horizontalReach);
+                if (!touching && !bodyTouching)
                 {
                     latchedSpeed.Remove(id);
                     latchedHazard.Remove(id);
@@ -141,11 +146,11 @@ namespace BlindDelivery.Gameplay.Items
                         break;
 
                     case ItemType.Spikes:
-                        if (touching && latchedHazard.Add(id)) runner.FailRun();
+                        if (bodyTouching && latchedHazard.Add(id)) runner.FailRun();
                         break;
 
                     case ItemType.FallingObject:
-                        if (latchedHazard.Add(id)) runner.LoseCrateFromHazard();
+                        if (bodyTouching && latchedHazard.Add(id)) runner.LoseCrateFromHazard();
                         break;
 
                     case ItemType.WindBreak:

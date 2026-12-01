@@ -27,6 +27,7 @@ namespace BlindDelivery.Tests.EditMode
             run.Begin(new RunConfig(2.5f, 0f, 3, 3));
             SetField(runner, "run", run);
             CoreMotor motor = new GameObject("Courier").AddComponent<CoreMotor>();
+            SetField(runner, "deliverymanMotor", motor);
             SetField(runner, "machine", new DeliverymanStateMachine(motor, 2.5f));
 
             interactions = root.AddComponent<ItemInteractionSystem>();
@@ -72,6 +73,34 @@ namespace BlindDelivery.Tests.EditMode
 
             Assert.That(failures, Is.EqualTo(1),
                 "A non-touching item must not skip the items placed after it.");
+        }
+
+        [Test]
+        public void Spikes_AtCourierBodyHeight_FailRun()
+        {
+            var placed = (List<GuidanceItem>)GetField(root.GetComponent<ItemPlacementController>(), "placedItems");
+            placed.Clear();
+            placed.Add(NewItem(ItemType.Spikes, 7, Vector3.zero));
+            int failures = 0;
+            runner.RunFailed += () => failures++;
+
+            interactions.BeforeTick(0.02f, 0f, 0f);
+
+            Assert.That(failures, Is.EqualTo(1), "Walking into authored spikes must end the run.");
+        }
+
+        [Test]
+        public void FallingObject_AtCourierBodyHeight_LosesOneCrate()
+        {
+            var placed = (List<GuidanceItem>)GetField(root.GetComponent<ItemPlacementController>(), "placedItems");
+            placed.Clear();
+            placed.Add(NewItem(ItemType.FallingObject, 8, Vector3.zero));
+            int lost = 0;
+            runner.CrateLost += _ => lost++;
+
+            interactions.BeforeTick(0.02f, 0f, 0f);
+
+            Assert.That(lost, Is.EqualTo(1), "Passing a falling-object trigger must cost one crate.");
         }
 
         [Test]

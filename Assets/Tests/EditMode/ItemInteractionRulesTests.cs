@@ -97,6 +97,16 @@ namespace BlindDelivery.Tests.EditMode
         }
 
         [Test]
+        public void OverlapsBody_TrueInsideHazardBand_FalseAboveOrAside()
+        {
+            var hazard = new InteractionFootprint(2f, 0.5f, -0.5f, 0.5f);
+            Assert.IsTrue(ItemInteractionRules.OverlapsBody(hazard, 2.2f, 0f, 0.5f, 0.1f),
+                "A courier walking through a level hazard should overlap its body.");
+            Assert.IsFalse(ItemInteractionRules.OverlapsBody(hazard, 2f, 1.6f, 0.5f, 0.1f));
+            Assert.IsFalse(ItemInteractionRules.OverlapsBody(hazard, 4f, 0f, 0.5f, 0.1f));
+        }
+
+        [Test]
         public void SpeedFactor_SlowsWithGum_AndSpeedsWithOil()
         {
             GameBalance balance = Balance();

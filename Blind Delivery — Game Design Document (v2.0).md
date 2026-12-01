@@ -39,7 +39,7 @@
 - Cliff behaviour: he walks off ledges and falls under gravity.
 - Levels run top to bottom, or in some levels bottom to top. Jump pads and Wind Breaks are the main tools for going up.
 
-**Implementation status:** the flat A→B walk, wall turns, ledge falls and delivery state work in `MountainsTraining`. Speed lives in per-level `LevelData` (`deliverymanSpeed`), falling back to `GameBalance.DeliverymanSpeed` only for scenes with no LevelData. Crate loss on long falls is wired through the fixed-step simulation.
+**Implementation status:** the flat A→B walk, wall turns, ledge falls and delivery state work in `MountainsTraining1` and `MountainsTraining2`. Speed lives in per-level `LevelData` (`deliverymanSpeed`), falling back to `GameBalance.DeliverymanSpeed` only for scenes with no LevelData. Crate loss on long falls is wired through the fixed-step simulation.
 
 ### Crates
 
@@ -179,7 +179,7 @@ Each mechanic is introduced exactly once. Later worlds combine or intensify it.
 
 | World | Levels | New mechanics introduced |
 | --- | --- | --- |
-| Tutorial | MountainsTraining (authored) | Ramp, Bridge, JumpPad, Cardbox, basic audio (footsteps, edge warning) |
+| Tutorial | MountainsTraining1, MountainsTraining2 (authored) | Ramp, Bridge, JumpPad, Cardbox, basic audio (footsteps, edge warning) |
 | Downtown | 6–15 | Audio beacons, Wind Breaks, spikes, falling objects |
 | Industrial | 16–30 | Cardboxes, moving platforms |
 | Harbor | 31–50 | Fog (limits echolocation), currents |
@@ -187,9 +187,10 @@ Each mechanic is introduced exactly once. Later worlds combine or intensify it.
 
 Each world must award enough stars to unlock the upgrades players need next.
 
-**Implementation status:** `MountainsTraining` is the only authored level. It is the Tutorial world's
-single entry; the runtime prefab is `Assets/Resources/Levels/MountainsTraining.prefab` and its tuning
-lives in `Assets/Data/Levels/MountainsTraining.asset`. The other worlds in the table are future design
+**Implementation status:** `MountainsTraining1` and `MountainsTraining2` are the authored levels — two entries in the
+Mountains Training world's `levelIds`. Their runtime prefabs are `Assets/Resources/Levels/MountainsTraining1.prefab` and
+`MountainsTraining2.prefab`; tuning lives in `Assets/Data/Levels/MountainsTraining 1.asset` and `MountainsTraining 2.asset`.
+The other worlds in the table are future design
 work, not shipped data. A/B and the intermediate `Point2`–`Point5` markers drive the platform
 generator described in the Technical Architecture plan.
 
@@ -202,8 +203,7 @@ live in the save service. Runtime reads the world assets (`Resources/Worlds`) to
 unknown or double-claimed levels. Adding a world or swapping its art is an Inspector edit, not a
 code change.
 
-Phase 9 added one `WorldData` asset (`Assets/Resources/Worlds/Mountains Training.asset`, id `Tutorial`) with `MountainsTraining` as its only
-level id, plus a stored reference solution on its LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
+Phase 9 added one `WorldData` asset (`Assets/Resources/Worlds/Mountains Training.asset`, id `MountainsTraining`) with `MountainsTraining1` and `MountainsTraining2` as its level ids, plus a stored reference solution on its LevelData. `BlindDelivery/Validate/Solvable Levels` runs each solution
 through the real SimulationRunner headlessly; the build gate and CI run both validators. The level
 authoring window clones the template level prefab into `Resources/Levels` and opens the Editor host
 scene with that level selected, and draws A/B plus the safe-fall limit in the Scene view. Final hand-authored layouts for the full 50-level roster remain designer work.

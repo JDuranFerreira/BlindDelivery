@@ -7,15 +7,21 @@ namespace BlindDelivery.Tests.EditMode
     public sealed class WorldRouteTests
     {
         [Test]
-        public void SingleLevelWorld_HasNoNextLevel()
+        public void FirstLevel_AdvancesToSecondLevel()
         {
-            Assert.That(WorldRoute.Next("MountainsTraining"), Is.Null);
+            Assert.That(WorldRoute.Next("MountainsTraining1"), Is.EqualTo("MountainsTraining2"));
+        }
+
+        [Test]
+        public void LastLevelWorld_HasNoNextLevel()
+        {
+            Assert.That(WorldRoute.Next("MountainsTraining2"), Is.Null);
         }
 
         [Test]
         public void WorldFor_ReturnsOwningWorld()
         {
-            Assert.That(WorldRoute.WorldFor("MountainsTraining").Id, Is.EqualTo("Tutorial"));
+            Assert.That(WorldRoute.WorldFor("MountainsTraining1").Id, Is.EqualTo("MountainsTraining"));
             Assert.That(WorldRoute.WorldFor("Unknown"), Is.Null);
         }
     }

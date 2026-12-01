@@ -51,7 +51,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.Level
   startPoint: {fileID: 902850716754521016}
   endPoint: {fileID: 9157385646573796370}
-  doorPrefab: {fileID: 0}
+  doorPrefab: {fileID: 5255934537134200956, guid: e270e7f8768cfd846ad4f28ee47dd392, type: 3}
   deliverymanPrefab: {fileID: 3917404221807162218, guid: 9cd192fff2cc25542b1893c8a9a0e612, type: 3}
   data: {fileID: 0}
 --- !u!114 &5343481870157781010

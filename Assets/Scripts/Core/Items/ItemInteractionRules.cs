@@ -63,6 +63,14 @@ namespace BlindDelivery.Core.Items
             return Math.Abs(centerX - left) <= horizontalReach || Math.Abs(centerX - right) <= horizontalReach;
         }
 
+        /// <summary>True when the courier's body shares the item's trigger band.</summary>
+        public static bool OverlapsBody(
+            InteractionFootprint item, float centerX, float centerY, float halfHeight, float horizontalReach)
+        {
+            if (Math.Abs(centerX - item.CenterX) > item.HalfWidth + horizontalReach) return false;
+            return centerY + halfHeight >= item.MinY && centerY - halfHeight <= item.MaxY;
+        }
+
         /// <summary>True when the deliveryman's feet are on top of a guidance object.</summary>
         public static bool TouchesTop(
             InteractionFootprint item, float feetX, float feetY, float horizontalReach, float topBand)

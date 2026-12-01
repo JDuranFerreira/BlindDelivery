@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3df4fdaf2d8d5a24ca742bde69b7ceac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.LevelHost
-  startLevelId: MountainsTraining
+  startLevelId: MountainsTraining1
 --- !u!4 &380643894
 Transform:
   m_ObjectHideFlags: 0
@@ -779,10 +779,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.07847223
-    y: -0.07027027
-    width: 0.2875
-    height: 0.30270272
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60

@@ -12,14 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 576d38310b50030468b6b41337625a0e, type: 3}
   m_Name: MountainsTraining 2
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Levels.LevelData
-  id: MountainsTraining
+  id: MountainsTraining2
   startingPoints: 50
   crateTarget: 3
-  prepCountdownSeconds: 5
+  prepCountdownSeconds: 3
   deliverymanSpeed: 2
   tools:
   - {fileID: 11400000, guid: 353f7cc53c266eb4b9573e0ecc10db79, type: 2}
   fixtures: []
   referenceSolution:
   - Type: 7
-    Position: {x: -0.6, y: -5.94}
+    Position: {x: 0.61366, y: -5.15792}
+  skipSolvabilityCheck: 1

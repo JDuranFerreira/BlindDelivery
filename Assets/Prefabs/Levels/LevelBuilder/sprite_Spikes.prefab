@@ -84,7 +84,7 @@ SpriteRenderer:
   m_SortingLayer: 2
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1524800838, guid: 0dac61ad829e1224ca01bbd2c8f84d8b, type: 3}
+  m_Sprite: {fileID: 552411484, guid: 0dac61ad829e1224ca01bbd2c8f84d8b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -109,7 +109,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Physics.CoreBody2D
   bodyType: 2
   size: {x: 1, y: 1}
-  isTrigger: 0
+  isTrigger: 1
   showGizmo: 1
   useCustomShape: 0
   customCenter: {x: 0, y: 0}
@@ -127,7 +127,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.Items.GuidanceItem
   type: 9
-  startsInLevel: 0
+  startsInLevel: 1
 --- !u!95 &781977978962158284
 Animator:
   serializedVersion: 7
