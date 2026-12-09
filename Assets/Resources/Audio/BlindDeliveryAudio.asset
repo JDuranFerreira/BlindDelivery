@@ -21,6 +21,8 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 75d6a887e9bbb8e458bea6c2731f9bd0, type: 3}
   - Key: beacon_ping
     Clip: {fileID: 8300000, guid: ede57c28d69ed0d46a4649c979c8d4fc, type: 3}
+  - Key: cardbox_break
+    Clip: {fileID: 8300000, guid: 21679ada8572e044db67a142bd47deea, type: 3}
   - Key: crate_delivered
     Clip: {fileID: 8300000, guid: 7f1337d75cee2ce41a3e6d0c246cdab8, type: 3}
   - Key: crate_drop
@@ -29,8 +31,28 @@ MonoBehaviour:
     Clip: {fileID: 8300000, guid: 438e3849abe1533449d82d4484b83d0c, type: 3}
   - Key: crate_pickup
     Clip: {fileID: 8300000, guid: 1ad624a8408e55c4595d29e9cbe6e837, type: 3}
+  - Key: cushion_land
+    Clip: {fileID: 8300000, guid: 0c84d3dc52e2e7e47b2cfc91f7a0e173, type: 3}
   - Key: edge_warning
     Clip: {fileID: 8300000, guid: 60d634643e5635c4fa281d8457798549, type: 3}
+  - Key: hazard_crate
+    Clip: {fileID: 8300000, guid: 0d628cf952fcdd14aa2dd96a936a07c5, type: 3}
+  - Key: hazard_hit
+    Clip: {fileID: 8300000, guid: 497db510ee02de4499e8e7a5605067a6, type: 3}
+  - Key: launch_jumppad
+    Clip: {fileID: 8300000, guid: 72304af62d6e3854caf90d22d11e28b1, type: 3}
+  - Key: launch_wind
+    Clip: {fileID: 8300000, guid: 6dfcad17bc334c746ae3387e811bd545, type: 3}
+  - Key: prep_go
+    Clip: {fileID: 8300000, guid: 0956170deae073c43a770ce0c3ee9e75, type: 3}
+  - Key: prep_tick
+    Clip: {fileID: 8300000, guid: 524b445ec7e616c498a0f391883c0e44, type: 3}
+  - Key: result_fail
+    Clip: {fileID: 8300000, guid: 2393a839fcd2f05489adde9d4bdc2ef4, type: 3}
+  - Key: speed_fast
+    Clip: {fileID: 8300000, guid: 135b30ec54627be4c9502fd7d7f6df93, type: 3}
+  - Key: speed_slow
+    Clip: {fileID: 8300000, guid: f9d381a6360078e4180674fd01b18059, type: 3}
   - Key: footstep_gravel_fast_light
     Clip: {fileID: 8300000, guid: 3a2475f853db94e4c8687a7cb69bc581, type: 3}
   - Key: footstep_gravel_fast_loaded

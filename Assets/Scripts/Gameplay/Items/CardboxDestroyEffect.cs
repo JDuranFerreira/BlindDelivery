@@ -39,26 +39,27 @@ namespace BlindDelivery.Gameplay.Items
             geometry = FindAnyObjectByType<RectLevelGeometry>();
         }
 
-        /// <summary>Starts the squash once, from a top landing.</summary>
-        public void Play() => Play(false);
+        /// <summary>Starts the squash once, from a top landing. Returns true when it actually started.</summary>
+        public bool Play() => Play(false);
 
         /// <summary>
         /// Side contact: stop being a solid before the movement probe runs this fixed step,
         /// then play the same visual squash without growing the physics shape again.
+        /// Returns true when it actually started.
         /// </summary>
-        public void CollapseFromSide()
+        public bool CollapseFromSide()
         {
-            if (playing || finished) return;
+            if (playing || finished) return false;
             Vector2 flat = new Vector2(fullSize.x, fullSize.y * FrameHeights[FrameHeights.Length - 1]);
             body?.ResizeShape(flat);
             body?.SetSolid(false);
             geometry?.Rebuild();
-            Play(true);
+            return Play(true);
         }
 
-        void Play(bool keepShapeFlat)
+        bool Play(bool keepShapeFlat)
         {
-            if (playing || finished) return;
+            if (playing || finished) return false;
             playing = true;
             instantNonSolid = keepShapeFlat;
             elapsed = 0f;
@@ -71,6 +72,8 @@ namespace BlindDelivery.Gameplay.Items
                 animator.ResetTrigger("Destroy");
                 animator.SetTrigger("Destroy");
             }
+
+            return true;
         }
 
         void Update()

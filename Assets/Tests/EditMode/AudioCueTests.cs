@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.IO;
 using BlindDelivery.Core.Audio;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Services.Audio;
@@ -22,7 +23,23 @@ namespace BlindDelivery.Tests.EditMode
                 Assert.That(seen.Add(key), Is.True, "Duplicate cue key: " + key);
             }
 
-            Assert.That(seen.Count, Is.EqualTo(44));
+            Assert.That(seen.Count, Is.EqualTo(55));
+        }
+
+        [Test]
+        public void EveryKey_HasAGeneratedWavFile()
+        {
+            var files = new HashSet<string>();
+            string audioRoot = Path.Combine(Application.dataPath, "Audio");
+            foreach (string path in Directory.GetFiles(audioRoot, "*.wav", SearchOption.AllDirectories))
+            {
+                files.Add(Path.GetFileNameWithoutExtension(path));
+            }
+
+            foreach (string key in AudioCueKeys.All)
+            {
+                Assert.That(files.Contains(key), Is.True, "No WAV file for cue: " + key);
+            }
         }
 
         [Test]
@@ -32,6 +49,9 @@ namespace BlindDelivery.Tests.EditMode
                 Is.EqualTo("footstep_stone_normal_loaded"));
             Assert.That(AudioCueKeys.Place(ItemType.AudioBeacon), Is.EqualTo("place_audiobeacon"));
             Assert.That(AudioCueKeys.BeaconPing, Is.EqualTo("beacon_ping"));
+            Assert.That(AudioCueKeys.LaunchJumpPad, Is.EqualTo("launch_jumppad"));
+            Assert.That(AudioCueKeys.SpeedSlow, Is.EqualTo("speed_slow"));
+            Assert.That(AudioCueKeys.PrepGo, Is.EqualTo("prep_go"));
         }
 
         [Test]

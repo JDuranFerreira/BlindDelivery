@@ -300,7 +300,7 @@ namespace BlindDelivery.Gameplay.Items
                 if (!item.StartsInLevel || placedItems.Contains(item)) continue;
                 item.AssignId(++nextInstanceId);
                 item.Commit();
-                item.MarkSettled();
+                item.MarkSettled(playArrivalAnimation: false);
                 placedItems.Add(item);
             }
 

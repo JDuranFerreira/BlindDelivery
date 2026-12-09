@@ -1,4 +1,5 @@
 using System;
+using BlindDelivery.Core.Audio;
 using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Crates;
 using BlindDelivery.Core.Levels;
@@ -60,6 +61,9 @@ namespace BlindDelivery.Gameplay.Movement
 
         /// <summary>Raised each active fixed step before the movement state machine ticks.</summary>
         public event Action<float> Stepped;
+
+        /// <summary>Raised at each whole-second prep tick and once when the countdown ends.</summary>
+        public event Action<PrepCue> PrepCued;
 
         public DeliverymanStateMachine Machine => machine;
 
@@ -186,7 +190,10 @@ namespace BlindDelivery.Gameplay.Movement
             {
                 // GDD §2: the player may place items during prep, but the courier waits at A.
                 // Holding zero velocity every step also stops the Core body drifting under gravity.
+                float prepBefore = run.Snapshot.PrepRemaining;
                 run.StartStep(deltaTime);
+                PrepCue cue = PrepCueRules.ForRemaining(prepBefore, run.Snapshot.PrepRemaining);
+                if (cue != PrepCue.None) PrepCued?.Invoke(cue);
                 deliverymanMotor.SetVelocity(0f, 0f);
                 world.Simulate(deltaTime);
                 itemController?.StepItems(deltaTime);

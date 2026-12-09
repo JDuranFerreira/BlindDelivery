@@ -18,6 +18,21 @@ namespace BlindDelivery.Core.Audio
         public const string CrateLost = "crate_lost";
         public const string CrateDelivered = "crate_delivered";
 
+        // Interaction feedback: launches, landings, hazards and speed-changing items.
+        public const string LaunchJumpPad = "launch_jumppad";
+        public const string LaunchWind = "launch_wind";
+        public const string CushionLand = "cushion_land";
+        public const string CardboxBreak = "cardbox_break";
+        public const string HazardHit = "hazard_hit";
+        public const string HazardCrate = "hazard_crate";
+        public const string SpeedSlow = "speed_slow";
+        public const string SpeedFast = "speed_fast";
+
+        // Run flow: the prep countdown and a failed result need their own voices.
+        public const string PrepTick = "prep_tick";
+        public const string PrepGo = "prep_go";
+        public const string ResultFail = "result_fail";
+
         public const string AmbientDowntown = "ambient_downtown";
         public const string AmbientIndustrial = "ambient_industrial";
         public const string AmbientMachinery = "ambient_machinery";
@@ -55,6 +70,17 @@ namespace BlindDelivery.Core.Audio
             keys.Add(CrateDrop);
             keys.Add(CrateLost);
             keys.Add(CrateDelivered);
+            keys.Add(LaunchJumpPad);
+            keys.Add(LaunchWind);
+            keys.Add(CushionLand);
+            keys.Add(CardboxBreak);
+            keys.Add(HazardHit);
+            keys.Add(HazardCrate);
+            keys.Add(SpeedSlow);
+            keys.Add(SpeedFast);
+            keys.Add(PrepTick);
+            keys.Add(PrepGo);
+            keys.Add(ResultFail);
             keys.Add(AmbientDowntown);
             keys.Add(AmbientIndustrial);
             keys.Add(AmbientMachinery);

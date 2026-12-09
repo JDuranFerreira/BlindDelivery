@@ -110,4 +110,5 @@ InitTestScene*.unity*
 
 # Test runner output
 TestResults*.xml
+/test-results.xml
 AGENTS.md

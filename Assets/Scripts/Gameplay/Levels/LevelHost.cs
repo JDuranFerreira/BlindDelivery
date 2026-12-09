@@ -4,6 +4,7 @@ using BlindDelivery.Core.Balance;
 using BlindDelivery.Core.Items;
 using BlindDelivery.Core.UI;
 using BlindDelivery.Core.Upgrades;
+using BlindDelivery.Gameplay.Audio;
 using BlindDelivery.Gameplay.Crates;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Sensory;
@@ -92,6 +93,9 @@ namespace BlindDelivery.Gameplay.Levels
             WorldBackgroundPresenter.Apply(current, levelId);
             BindHostSystems();
             CurrentLevelId = levelId;
+            AudioCueBridge audioBridge = FindAnyObjectByType<AudioCueBridge>();
+            audioBridge?.PlayAmbience();
+            audioBridge?.PlayCratePickup();
             return true;
         }
 

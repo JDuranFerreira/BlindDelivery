@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using BlindDelivery.Core.Audio;
 using BlindDelivery.Gameplay.Movement;
 using UnityEngine;
 
@@ -23,6 +24,8 @@ namespace BlindDelivery.Gameplay.Crates
 
         readonly List<DroppedCrate> falling = new List<DroppedCrate>();
 
+        IAudioService audio;
+
         public IReadOnlyList<DroppedCrate> Falling => falling;
 
         void OnEnable() => BindLevel();
@@ -45,6 +48,11 @@ namespace BlindDelivery.Gameplay.Crates
             if (geometry == null) geometry = FindAnyObjectByType<RectLevelGeometry>();
             if (carriedStack == null) carriedStack = FindAnyObjectByType<CarriedCrateStack>();
             if (deliverymanView == null) deliverymanView = FindAnyObjectByType<DeliverymanView>();
+            if (BlindDelivery.Gameplay.AppBootstrap.Instance != null &&
+                BlindDelivery.Gameplay.AppBootstrap.Instance.Services != null)
+            {
+                BlindDelivery.Gameplay.AppBootstrap.Instance.Services.TryGet<IAudioService>(out audio);
+            }
             if (runner != null) runner.CrateLost += OnCrateLost;
         }
 
@@ -60,6 +68,7 @@ namespace BlindDelivery.Gameplay.Crates
             GameObject box = carriedStack != null ? carriedStack.DetachTopBox() : null;
             if (box == null) return;
 
+            audio?.PlaySfx(AudioCueKeys.CrateDrop, 0.6f);
             DroppedCrate drop = box.AddComponent<DroppedCrate>();
             drop.Initialize(gravity, geometry != null ? geometry.LevelBounds.min.y : -1000f, fallOutMargin);
             falling.Add(drop);

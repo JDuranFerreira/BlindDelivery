@@ -5,6 +5,7 @@
         "BlindDelivery.Core",
         "BlindDelivery.Services",
         "BlindDelivery.Gameplay",
+        "Unity.2D.Sprite.Editor",
         "Unity.Pipeline.Attributes"
     ],
     "includePlatforms": [

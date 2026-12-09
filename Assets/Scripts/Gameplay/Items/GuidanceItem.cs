@@ -20,6 +20,7 @@ namespace BlindDelivery.Gameplay.Items
 
         SpriteRenderer spriteRenderer;
         SpriteRenderer cooldownRing;
+        ItemArrivalAnimation arrivalAnimation;
         static Sprite ringSprite;
         CoreBody2D body;
         Color originalColor = Color.white;
@@ -41,6 +42,10 @@ namespace BlindDelivery.Gameplay.Items
         /// <summary>True once the item rests on the floor; only settled items count as level solids.</summary>
         public bool IsSettled => settled;
 
+        ItemArrivalAnimation ArrivalAnimation => arrivalAnimation != null
+            ? arrivalAnimation
+            : (arrivalAnimation = GetComponent<ItemArrivalAnimation>());
+
         public CoreBody2D Body => body != null ? body : (body = GetComponent<CoreBody2D>());
 
         public Bounds WorldBounds => spriteRenderer != null
@@ -50,6 +55,7 @@ namespace BlindDelivery.Gameplay.Items
         void Awake()
         {
             spriteRenderer = GetComponent<SpriteRenderer>();
+            arrivalAnimation = GetComponent<ItemArrivalAnimation>();
             body = GetComponent<CoreBody2D>();
             if (spriteRenderer != null) originalColor = spriteRenderer.color;
 
@@ -123,6 +129,7 @@ namespace BlindDelivery.Gameplay.Items
             IsPlaced = false;
             if (body != null) body.enabled = false;
             if (spriteRenderer != null) spriteRenderer.color = valid ? ValidGhost : InvalidGhost;
+            ArrivalAnimation?.ShowUiSprite();
         }
 
         /// <summary>Places the item in the world at its current transform position.</summary>
@@ -133,6 +140,7 @@ namespace BlindDelivery.Gameplay.Items
             if (body != null) body.enabled = true;
             // A flattened cardbox becomes functional again when the player places it anew.
             GetComponent<CardboxDestroyEffect>()?.Restore();
+            ArrivalAnimation?.ShowUiSprite();
         }
 
         /// <summary>Tints a selected item; the red tint says its cooldown still blocks a move.</summary>
@@ -145,12 +153,17 @@ namespace BlindDelivery.Gameplay.Items
         }
 
         /// <summary>Author it as a resting item (designer-placed instances start on the floor).</summary>
-        public void MarkSettled()
+        public void MarkSettled() => MarkSettled(playArrivalAnimation: true);
+
+        /// <summary>Settles immediately; player placements can request the arrival animation, scene setup can skip it.</summary>
+        public void MarkSettled(bool playArrivalAnimation)
         {
             settled = true;
             dropTime = 0f;
             restSteps = 0;
             Body?.SetStatic();
+            if (playArrivalAnimation) ArrivalAnimation?.PlayDestroyCrate();
+            else ArrivalAnimation?.ShowInGameSprite();
         }
 
         /// <summary>Drop a mid-air placement: Core gravity takes over until it lands.</summary>

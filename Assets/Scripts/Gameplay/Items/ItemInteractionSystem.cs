@@ -95,7 +95,8 @@ namespace BlindDelivery.Gameplay.Items
                     if (walking && !onTop && ItemInteractionRules.TouchesSide(
                             Footprint(pad), x, y, horizontalReach, sideBand))
                     {
-                        item.GetComponent<CardboxDestroyEffect>()?.CollapseFromSide();
+                        if (item.GetComponent<CardboxDestroyEffect>()?.CollapseFromSide() == true)
+                            audio?.PlaySfx(AudioCueKeys.CardboxBreak, 0.8f);
                     }
                 }
 
@@ -113,6 +114,7 @@ namespace BlindDelivery.Gameplay.Items
                     float vertical = ItemInteractionRules.LaunchVerticalSpeed(balance);
                     float horizontal = ItemInteractionRules.LaunchHorizontalSpeed(balance, runner.Machine.Facing, runner.LevelSpeed);
                     runner.Machine.Launch(horizontal, vertical);
+                    audio?.PlaySfx(AudioCueKeys.LaunchJumpPad, 0.9f);
                     latchedPadId = id;
                     springCooldown = SpringImpulseCooldown;
                     continue;
@@ -142,6 +144,7 @@ namespace BlindDelivery.Gameplay.Items
                         runner.Machine.ApplySpeed(
                             ItemInteractionRules.SpeedFactor(balance, item.Type),
                             balance.BubbleGumDurationSeconds);
+                        audio?.PlaySfx(AudioCueKeys.SpeedSlow, 0.7f);
                         break;
 
                     case ItemType.Oil:
@@ -149,14 +152,23 @@ namespace BlindDelivery.Gameplay.Items
                         runner.Machine.ApplySpeed(
                             ItemInteractionRules.SpeedFactor(balance, item.Type),
                             balance.OilDurationSeconds);
+                        audio?.PlaySfx(AudioCueKeys.SpeedFast, 0.7f);
                         break;
 
                     case ItemType.Spikes:
-                        if (bodyTouching && latchedHazard.Add(id)) runner.FailRun();
+                        if (bodyTouching && latchedHazard.Add(id))
+                        {
+                            audio?.PlaySfx(AudioCueKeys.HazardHit, 1f);
+                            runner.FailRun();
+                        }
                         break;
 
                     case ItemType.FallingObject:
-                        if (bodyTouching && latchedHazard.Add(id)) runner.LoseCrateFromHazard();
+                        if (bodyTouching && latchedHazard.Add(id))
+                        {
+                            audio?.PlaySfx(AudioCueKeys.HazardCrate, 1f);
+                            runner.LoseCrateFromHazard();
+                        }
                         break;
 
                     case ItemType.WindBreak:
@@ -164,6 +176,7 @@ namespace BlindDelivery.Gameplay.Items
                         {
                             runner.Machine.Launch(0f,
                                 ItemInteractionRules.WindLaunchVerticalSpeed(balance));
+                            audio?.PlaySfx(AudioCueKeys.LaunchWind, 0.9f);
                         }
                         break;
 
@@ -176,7 +189,10 @@ namespace BlindDelivery.Gameplay.Items
             // A cardbox is consumed when the deliveryman reaches its top. This runs on the
             // fixed step regardless of whether the fall was long enough to lose a crate.
             if (IsCushionedLanding(out GuidanceItem cushion))
-                cushion.GetComponent<CardboxDestroyEffect>()?.Play();
+            {
+                if (cushion.GetComponent<CardboxDestroyEffect>()?.Play() == true)
+                    audio?.PlaySfx(AudioCueKeys.CushionLand, 0.9f);
+            }
         }
 
         /// <summary>
