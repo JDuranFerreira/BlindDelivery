@@ -582,6 +582,7 @@ MonoBehaviour:
   backgroundSprite: {fileID: 6973161777467305922, guid: 9987ddaf05dfed24b83af09fad4034ef, type: 3}
   logoSprite: {fileID: -3389904405618910428, guid: e190b039acd967c47b2a2a4493f8a4d2, type: 3}
   buttonSprite: {fileID: 341056991, guid: 98a219154fc990d44940d7562457c387, type: 3}
+  pixeloidFont: {fileID: 0, guid: 90bc51ee8e641b84c869f5e27f5b9eb3, type: 3}
 --- !u!114 &1071578314
 MonoBehaviour:
   m_ObjectHideFlags: 0
