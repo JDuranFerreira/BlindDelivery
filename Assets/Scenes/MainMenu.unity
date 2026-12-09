@@ -579,6 +579,7 @@ MonoBehaviour:
   sharedStyle: {fileID: 7433441132597879392, guid: 77c2f30240b032241b3efe936e40ba17, type: 3}
   screenStyle: {fileID: 7433441132597879392, guid: 4b90fed0698db6d479bc4e2a662d5b33, type: 3}
   safeAreaElementName: SafeArea
+  backgroundSprite: {fileID: 6973161777467305922, guid: 9987ddaf05dfed24b83af09fad4034ef, type: 3}
   logoSprite: {fileID: -3389904405618910428, guid: e190b039acd967c47b2a2a4493f8a4d2, type: 3}
   buttonSprite: {fileID: 341056991, guid: 98a219154fc990d44940d7562457c387, type: 3}
 --- !u!114 &1071578314

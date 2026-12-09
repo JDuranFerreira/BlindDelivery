@@ -13,13 +13,19 @@ namespace BlindDelivery.Gameplay.UI
     public sealed class MainMenuView : ToolkitScreenView, ISceneServiceConsumer
     {
         [Header("Sprites (assign in Inspector)")]
+        [SerializeField] Sprite backgroundSprite;
         [SerializeField] Sprite logoSprite;
         [SerializeField] Sprite buttonSprite;
+
+        [Header("Font")]
+        [SerializeField] Font pixeloidFont;
 
         UIManager ui;
         ISceneLoader scenes;
 
+        Image background;
         Image logo;
+        Label buildVersion;
 
         public void Configure(SceneServiceBundle services)
         {
@@ -34,6 +40,15 @@ namespace BlindDelivery.Gameplay.UI
 
         protected override void Bind(VisualElement root)
         {
+            background = Find<Image>("Background");
+            if (background != null)
+            {
+                background.sprite = backgroundSprite;
+                background.scaleMode = ScaleMode.StretchToFill;
+                if (backgroundSprite == null)
+                    Debug.LogWarning($"[{GetType().Name}] backgroundSprite is not assigned.", this);
+            }
+
             logo = Find<Image>("Logo");
             if (logo != null)
             {
@@ -42,17 +57,26 @@ namespace BlindDelivery.Gameplay.UI
                     Debug.LogWarning($"[{GetType().Name}] logoSprite is not assigned.", this);
             }
 
+            buildVersion = Find<Label>("BuildVersion");
+            if (buildVersion != null)
+            {
+                buildVersion.text = Application.version;
+                ApplyFont(buildVersion);
+            }
+
             Button play = Find<Button>("PlayButton");
             if (play != null)
             {
                 play.clicked += StartGame;
                 ApplyButtonSprite(play);
+                ApplyFont(play);
             }
 
             Button perks = Find<Button>("PerksButton");
             if (perks != null)
             {
                 ApplyButtonSprite(perks);
+                ApplyFont(perks);
             }
 
             Button settings = Find<Button>("SettingsButton");
@@ -60,7 +84,17 @@ namespace BlindDelivery.Gameplay.UI
             {
                 settings.clicked += OpenSettings;
                 ApplyButtonSprite(settings);
+                ApplyFont(settings);
             }
+        }
+
+        void ApplyFont(VisualElement element)
+        {
+            if (pixeloidFont == null) return;
+            if (element is TextElement text)
+                text.style.unityFont = pixeloidFont;
+            else if (element is Button button)
+                button.style.unityFontDefinition = new StyleFontDefinition(pixeloidFont);
         }
 
         void ApplyButtonSprite(Button button)

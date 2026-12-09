@@ -5,6 +5,15 @@
     pointer-events: auto;
 }
 
+.mainmenu-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    scale-mode: stretch-to-fill;
+}
+
 .mainmenu-safe-area {
     flex-grow: 1;
     align-items: center;
@@ -17,9 +26,9 @@
 }
 
 .mainmenu-logo {
-    width: 210px;
-    height: 125px;
-    margin-bottom: 20px;
+    width: 168px;
+    height: 100px;
+    margin-bottom: 16px;
 }
 
 .mainmenu-action-bar {
@@ -29,11 +38,19 @@
 
 .mainmenu-button {
     background-color: rgba(0, 0, 0, 0);
-    min-width: 150px;
-    height: 42px;
-    margin: 8px 0;
-    font-size: 16px;
+    min-width: 120px;
+    height: 34px;
+    margin: 6px 0;
+    font-size: 13px;
     -unity-font-style: bold;
     color: rgb(255, 255, 255);
     border-radius: 10px;
+}
+
+.build-version {
+    position: absolute;
+    left: 8px;
+    bottom: 8px;
+    font-size: 10px;
+    color: rgb(150, 180, 200);
 }
