@@ -39,16 +39,6 @@ namespace BlindDelivery.Gameplay.UI
 
         protected override void Bind(VisualElement root)
         {
-            // Paint the full-screen background on the root element so it stretches behind everything.
-            if (backgroundSprite != null)
-            {
-                root.style.backgroundImage = new StyleBackground(backgroundSprite);
-            }
-            else
-            {
-                Debug.LogWarning($"[{GetType().Name}] backgroundSprite is not assigned.", this);
-            }
-
             logo = Find<Image>("Logo");
             if (logo != null)
             {
