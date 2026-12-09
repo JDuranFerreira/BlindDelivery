@@ -23,7 +23,6 @@ namespace BlindDelivery.Gameplay.UI
         UIManager ui;
         ISceneLoader scenes;
 
-        Image background;
         Image logo;
         Label buildVersion;
 
@@ -40,13 +39,14 @@ namespace BlindDelivery.Gameplay.UI
 
         protected override void Bind(VisualElement root)
         {
-            background = Find<Image>("Background");
-            if (background != null)
+            // Paint the full-screen background on the root element so it stretches behind everything.
+            if (backgroundSprite != null)
             {
-                background.sprite = backgroundSprite;
-                background.scaleMode = ScaleMode.StretchToFill;
-                if (backgroundSprite == null)
-                    Debug.LogWarning($"[{GetType().Name}] backgroundSprite is not assigned.", this);
+                root.style.backgroundImage = new StyleBackground(backgroundSprite);
+            }
+            else
+            {
+                Debug.LogWarning($"[{GetType().Name}] backgroundSprite is not assigned.", this);
             }
 
             logo = Find<Image>("Logo");

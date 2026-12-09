@@ -1,6 +1,5 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="MainMenuRoot" class="mainmenu-root">
-        <ui:Image name="Background" class="mainmenu-background" />
         <ui:VisualElement name="SafeArea" class="safe-area mainmenu-safe-area">
             <ui:VisualElement name="Content" class="content">
                 <ui:Image name="Logo" class="mainmenu-logo" />
