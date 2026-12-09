@@ -3,7 +3,6 @@ using BlindDelivery.Core.UI;
 using BlindDelivery.Services.UI;
 using UnityEngine;
 using UnityEngine.UIElements;
-
 namespace BlindDelivery.Gameplay.UI
 {
     /// <summary>
@@ -34,7 +33,23 @@ namespace BlindDelivery.Gameplay.UI
 
         void Start()
         {
-            if (ui != null) _ = ui.SetRootAsync(ScreenId);
+            // MainMenu has no ToolkitScreenRegistry (that lives in the Gameplay host), so
+            // Configure() is never called for us. Resolve the UI and scene services directly
+            // from the bootstrap registry, same as ItemPlacementController does.
+            if (ui == null || scenes == null)
+            {
+                if (AppBootstrap.Instance != null)
+                {
+                    AppBootstrap.Instance.Services.TryGet<UIManager>(out ui);
+                    AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out scenes);
+                }
+            }
+
+            if (ui != null)
+            {
+                ui.TryRegisterScreen(this);
+                _ = ui.SetRootAsync(ScreenId);
+            }
         }
 
         protected override void Bind(VisualElement root)
