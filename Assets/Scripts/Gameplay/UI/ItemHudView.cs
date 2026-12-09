@@ -15,8 +15,12 @@ namespace BlindDelivery.Gameplay.UI
     /// </summary>
     public sealed class ItemHudView : ToolkitScreenView, IPointerBlocker, ISceneServiceConsumer
     {
+        [Header("Sprites (assign in Inspector)")]
         [SerializeField] UnityEngine.Object stateSource;
         [SerializeField] Sprite[] toolIcons = new Sprite[6];
+
+        [Header("Font")]
+        [SerializeField] Font pixeloidFont;
 
         readonly Button[] toolButtons = new Button[6];
         readonly Image[] toolImages = new Image[6];
@@ -78,6 +82,12 @@ namespace BlindDelivery.Gameplay.UI
             cooldown = Find<Label>("Cooldown");
             cooldownFill = Find<VisualElement>("CooldownFill");
             pointsFill = Find<VisualElement>("PointsFill");
+
+            ApplyFont(crates);
+            ApplyFont(points);
+            ApplyFont(tool);
+            ApplyFont(phase);
+            ApplyFont(cooldown);
             for (int i = 0; i < toolButtons.Length; i++)
             {
                 int index = i;
@@ -88,6 +98,8 @@ namespace BlindDelivery.Gameplay.UI
                 if (toolButtons[i] == null) continue;
 
                 toolButtons[i].clicked += () => OnToolClicked(index);
+                ApplyFont(toolButtons[i]);
+                if (toolCounts[i] != null) ApplyFont(toolCounts[i]);
             }
 
             VisualElement toolbar = UQueryExtensions.Query(root, "Toolbar").First();
@@ -102,6 +114,7 @@ namespace BlindDelivery.Gameplay.UI
             {
                 shopButton.tooltip = "Open shop";
                 shopButton.clicked += OpenShop;
+                ApplyFont(shopButton);
             }
 
             resetButton = Find<Button>("ResetButton");
@@ -109,7 +122,20 @@ namespace BlindDelivery.Gameplay.UI
             {
                 resetButton.tooltip = "Restart level";
                 resetButton.clicked += ResetRun;
+                ApplyFont(resetButton);
             }
+
+            Label hint = Find<Label>("Hint");
+            if (hint != null) ApplyFont(hint);
+        }
+
+        void ApplyFont(VisualElement element)
+        {
+            if (pixeloidFont == null) return;
+            if (element is TextElement text)
+                text.style.unityFont = pixeloidFont;
+            else if (element is Button button)
+                button.style.unityFontDefinition = new StyleFontDefinition(pixeloidFont);
         }
 
         void OpenShop()
