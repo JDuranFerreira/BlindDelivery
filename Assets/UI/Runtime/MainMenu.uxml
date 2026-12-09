@@ -1,13 +1,6 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="MainMenuRoot" class="mainmenu-root">
-        <ui:Image name="Background" class="mainmenu-background" />
         <ui:VisualElement name="SafeArea" class="safe-area mainmenu-safe-area">
-            <ui:VisualElement name="TopRow" class="top-row">
-                <ui:VisualElement name="CoinRow" class="coin-row">
-                    <ui:Image name="CoinIcon" class="coin-icon" />
-                    <ui:Label name="CoinCount" text="0" class="coin-count" />
-                </ui:VisualElement>
-            </ui:VisualElement>
             <ui:VisualElement name="Content" class="content">
                 <ui:Image name="Logo" class="mainmenu-logo" />
                 <ui:VisualElement name="ActionBar" class="mainmenu-action-bar">

@@ -13,18 +13,13 @@ namespace BlindDelivery.Gameplay.UI
     public sealed class MainMenuView : ToolkitScreenView, ISceneServiceConsumer
     {
         [Header("Sprites (assign in Inspector)")]
-        [SerializeField] Sprite backgroundSprite;
         [SerializeField] Sprite logoSprite;
         [SerializeField] Sprite buttonSprite;
-        [SerializeField] Sprite coinSprite;
 
         UIManager ui;
         ISceneLoader scenes;
 
-        Image background;
         Image logo;
-        Image coinIcon;
-        Label coinCount;
 
         public void Configure(SceneServiceBundle services)
         {
@@ -39,15 +34,6 @@ namespace BlindDelivery.Gameplay.UI
 
         protected override void Bind(VisualElement root)
         {
-            background = Find<Image>("Background");
-            if (background != null)
-            {
-                background.sprite = backgroundSprite;
-                background.scaleMode = ScaleMode.StretchToFill;
-                if (backgroundSprite == null)
-                    Debug.LogWarning($"[{GetType().Name}] backgroundSprite is not assigned.", this);
-            }
-
             logo = Find<Image>("Logo");
             if (logo != null)
             {
@@ -55,16 +41,6 @@ namespace BlindDelivery.Gameplay.UI
                 if (logoSprite == null)
                     Debug.LogWarning($"[{GetType().Name}] logoSprite is not assigned.", this);
             }
-
-            coinIcon = Find<Image>("CoinIcon");
-            if (coinIcon != null)
-            {
-                coinIcon.sprite = coinSprite;
-                if (coinSprite == null)
-                    Debug.LogWarning($"[{GetType().Name}] coinSprite is not assigned.", this);
-            }
-
-            coinCount = Find<Label>("CoinCount");
 
             Button play = Find<Button>("PlayButton");
             if (play != null)

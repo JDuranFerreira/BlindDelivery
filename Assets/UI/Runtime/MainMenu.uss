@@ -5,44 +5,10 @@
     pointer-events: auto;
 }
 
-.mainmenu-background {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    bottom: 0;
-}
-
 .mainmenu-safe-area {
     flex-grow: 1;
     align-items: center;
     justify-content: center;
-}
-
-.top-row {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    flex-direction: row-reverse;
-    padding: 12px;
-}
-
-.coin-row {
-    flex-direction: row;
-    align-items: center;
-}
-
-.coin-icon {
-    width: 24px;
-    height: 24px;
-    margin-right: 6px;
-}
-
-.coin-count {
-    font-size: 14px;
-    color: rgb(255, 220, 100);
-    -unity-font-style: bold;
 }
 
 .content {
