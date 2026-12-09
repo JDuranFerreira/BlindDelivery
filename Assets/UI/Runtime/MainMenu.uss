@@ -26,9 +26,9 @@
 }
 
 .mainmenu-logo {
-    width: 185px;
-    height: 110px;
-    margin-bottom: 18px;
+    width: 203px;
+    height: 121px;
+    margin-bottom: 20px;
 }
 
 .mainmenu-action-bar {

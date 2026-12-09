@@ -4,9 +4,9 @@
             <ui:VisualElement name="Content" class="content">
                 <ui:Image name="Logo" class="mainmenu-logo" />
                 <ui:VisualElement name="ActionBar" class="mainmenu-action-bar">
-                    <ui:Button name="PlayButton" text="START" class="hud-button mainmenu-button" />
-                    <ui:Button name="PerksButton" text="PERKS" class="hud-button mainmenu-button" />
-                    <ui:Button name="SettingsButton" text="SETTINGS" class="hud-button mainmenu-button" />
+                    <ui:Button name="PlayButton" text="START" class="mainmenu-button" />
+                    <ui:Button name="PerksButton" text="PERKS" class="mainmenu-button" />
+                    <ui:Button name="SettingsButton" text="SETTINGS" class="mainmenu-button" />
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="BuildVersion" text="" class="build-version" />
