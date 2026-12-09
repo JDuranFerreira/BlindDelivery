@@ -148,7 +148,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8a31b040f6b4fa24f929a1d45c6491d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Template.Gameplay::Template.Gameplay.AppBootstrap
-  firstSceneName: Gameplay
+  firstSceneName: MainMenu
   audioLibrary: {fileID: 0}
 --- !u!4 &629016945
 Transform:
