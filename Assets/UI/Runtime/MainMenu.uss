@@ -1,9 +1,16 @@
-/* Main menu layout. Look-and-feel lives in UI/Theme/Common.uss. */
+/* Main menu layout — matches the pixel-art main screen. Look-and-feel lives in UI/Theme/Common.uss. */
 
 .mainmenu-root {
     flex-grow: 1;
     pointer-events: auto;
-    background-color: rgb(4, 7, 12);
+}
+
+.mainmenu-background {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
 }
 
 .mainmenu-safe-area {
@@ -12,19 +19,55 @@
     justify-content: center;
 }
 
-.mainmenu-title {
-    font-size: 26px;
-    margin-bottom: 8px;
-    -unity-text-align: middle-center;
+.top-row {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    flex-direction: row-reverse;
+    padding: 12px;
 }
 
-.mainmenu-subtitle {
-    font-size: 12px;
-    margin-bottom: 24px;
-    -unity-text-align: middle-center;
+.coin-row {
+    flex-direction: row;
+    align-items: center;
+}
+
+.coin-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 6px;
+}
+
+.coin-count {
+    font-size: 14px;
+    color: rgb(255, 220, 100);
+    -unity-font-style: bold;
+}
+
+.content {
+    align-items: center;
+    justify-content: center;
+}
+
+.mainmenu-logo {
+    width: 210px;
+    height: 125px;
+    margin-bottom: 20px;
+}
+
+.mainmenu-action-bar {
+    flex-direction: column;
+    align-items: center;
 }
 
 .mainmenu-button {
-    min-width: 120px;
-    font-size: 13px;
+    background-color: rgba(0, 0, 0, 0);
+    min-width: 150px;
+    height: 42px;
+    margin: 8px 0;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    border-radius: 10px;
 }
