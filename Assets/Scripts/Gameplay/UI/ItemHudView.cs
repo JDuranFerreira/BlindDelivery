@@ -243,11 +243,8 @@ namespace BlindDelivery.Gameplay.UI
 
         Sprite IconFor(ItemType type)
         {
-            // toolIcons must be ordered by ItemType enum value in the Inspector:
-            // 0=Ramp, 1=JumpPad, 2=BubbleGum, 3=AudioBeacon, 4=WindBreak,
-            // 5=Cardbox, 6=Bridge, 7=Crate, 8=Oil, 9=Spikes, 10=FallingObject
-            // Level objects (AudioBeacon, WindBreak, Spikes, FallingObject) never reach the HUD,
-            // but their slots must exist so Bridge/Crate/Oil land on the right indices.
+            // toolIcons must be ordered by ItemType enum value in the Inspector. Level objects
+            // never reach the HUD, but their indices keep the later player tools in the right slots.
             int index = (int)type;
             return index >= 0 && index < toolIcons.Length ? toolIcons[index] : null;
         }
