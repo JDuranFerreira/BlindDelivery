@@ -5,7 +5,7 @@
     pointer-events: auto;
     align-items: center;
     justify-content: center;
-    background-color: rgba(4, 7, 12, 1);
+    background-color: var(--color-backdrop);
 }
 
 .result-safe-area {
@@ -16,49 +16,71 @@
 
 .result-panel {
     width: 86%;
+    max-width: 280px;
     min-height: 220px;
-    padding: 18px 14px;
+    padding: var(--space-lg) var(--space-md);
     border-radius: 12px;
     align-items: center;
     justify-content: center;
 }
 
 .result-title {
-    font-size: 18px;
+    font-size: var(--font-title);
     -unity-text-align: middle-center;
 }
 
 .result-stars {
-    margin-top: 14px;
-    font-size: 22px;
-    color: rgb(226, 234, 244);
+    margin-top: var(--space-md);
+    font-size: var(--font-result-status);
+    color: var(--color-text);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
+    white-space: normal;
+    overflow: hidden;
 }
 
 .result-bonus {
     min-height: 18px;
-    margin-top: 4px;
-    font-size: 13px;
-    color: rgb(255, 205, 90);
+    margin-top: var(--space-xs);
+    font-size: var(--font-result-score);
+    color: var(--color-gold);
     -unity-text-align: middle-center;
+    white-space: normal;
+    overflow: hidden;
+}
+
+.result-stats {
+    margin-top: var(--space-md);
+    align-items: center;
 }
 
 .result-score {
-    margin-top: 16px;
-    font-size: 14px;
-    color: rgb(150, 200, 235);
+    margin-top: var(--space-xs);
+    font-size: var(--font-result-score);
+    color: var(--color-score);
     -unity-text-align: middle-center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .result-time {
-    margin-top: 4px;
-    font-size: 13px;
-    color: rgb(180, 205, 225);
+    font-size: var(--font-result-time);
+    color: var(--color-time);
+}
+
+/* In flow inside the safe area: the shared bottom bar would otherwise ignore the insets. */
+.result-safe-area .action-bar {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    right: auto;
+    width: 100%;
+    height: var(--touch-target);
+    margin-top: var(--space-lg);
 }
 
 .result-button {
-    min-width: 140px;
-    height: 32px;
-    font-size: 12px;
+    min-width: 120px;
+    font-size: var(--font-body);
 }

@@ -1,5 +1,33 @@
 /* Shared UI Toolkit look. Any screen can add this sheet via ToolkitScreenView.sharedStyle. */
 
+/* Minimal tokens: only values consumed by the gameplay HUD and the result screen. */
+:root {
+    --color-panel: rgba(10, 13, 20, 0.85);
+    --color-title: rgb(240, 198, 116);
+    --color-text: rgb(226, 234, 244);
+    --color-button: rgb(33, 41, 55);
+    --color-button-text: rgb(220, 230, 242);
+    --color-accent: rgb(79, 195, 247);
+    --color-caption: rgb(150, 180, 200);
+    --color-gold: rgb(255, 205, 90);
+    --color-backdrop: rgb(4, 7, 12);
+    --radius-panel: 8px;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 14px;
+    --space-lg: 18px;
+    --font-caption: 10px;
+    --font-body: 12px;
+    --font-title: 15px;
+    --font-result-status: 16px;
+    --font-result-score: 14px;
+    --font-result-time: 13px;
+    --color-score: rgb(150, 200, 235);
+    --color-time: rgb(180, 205, 225);
+    --touch-target: 36px;
+    --button-height: 32px;
+}
+
 .screen-hidden {
     display: none;
 }
@@ -10,27 +38,27 @@
 }
 
 .hud-panel {
-    background-color: rgba(10, 13, 20, 0.85);
-    border-radius: 8px;
+    background-color: var(--color-panel);
+    border-radius: var(--radius-panel);
 }
 
 .hud-title {
-    font-size: 15px;
-    color: rgb(240, 198, 116);
+    font-size: var(--font-title);
+    color: var(--color-title);
     -unity-font-style: bold;
     letter-spacing: 1px;
 }
 
 .hud-stat {
-    font-size: 12px;
-    color: rgb(226, 234, 244);
+    font-size: var(--font-body);
+    color: var(--color-text);
 }
 
 .hud-button {
-    background-color: rgb(33, 41, 55);
-    color: rgb(220, 230, 242);
+    background-color: var(--color-button);
+    color: var(--color-button-text);
     border-radius: 7px;
-    font-size: 12px;
+    font-size: var(--font-body);
     -unity-font-style: bold;
 }
 
@@ -49,7 +77,7 @@
 .hud-meter-fill {
     width: 100%;
     height: 100%;
-    background-color: rgb(79, 195, 247);
+    background-color: var(--color-accent);
     border-radius: 3px;
 }
 
@@ -58,17 +86,17 @@
 }
 
 .hud-caption {
-    font-size: 10px;
-    color: rgb(150, 180, 200);
+    font-size: var(--font-caption);
+    color: var(--color-caption);
 }
 
 /* One-handed layout: every actionable control lives in the bottom 60% of the screen. */
 .action-bar {
     position: absolute;
-    bottom: 8px;
-    left: 8px;
-    right: 8px;
-    height: 36px;
+    bottom: var(--space-sm);
+    left: var(--space-sm);
+    right: var(--space-sm);
+    height: var(--touch-target);
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -83,7 +111,7 @@
 
 .action-bar .hud-button {
     min-width: 76px;
-    height: 32px;
+    height: var(--button-height);
     margin: 0 5px;
     font-size: 11px;
 }

@@ -1,5 +1,4 @@
 using BlindDelivery.Core.Scenes;
-using BlindDelivery.Core.Scoring;
 using BlindDelivery.Core.UI;
 using BlindDelivery.Gameplay.Levels;
 using BlindDelivery.Services.UI;
@@ -99,13 +98,14 @@ namespace BlindDelivery.Gameplay.UI
                 nextButton.style.display = string.IsNullOrEmpty(state.NextLevelId)
                     ? DisplayStyle.None : DisplayStyle.Flex;
 
-            StarResult result = state.Result;
-            SetText(title, result.Failed ? "RUN FAILED" : "DELIVERED");
-            SetText(stars, result.Failed ? "No crates reached the door" : result.Rating);
-            SetText(bonus, result.PlusPlus ? "++ GOLD BONUS" : result.BonusStars > 0 ? "+ GOLD BONUS" : string.Empty);
-            SetText(score, "Score  " + state.Score);
-            SetText(time, "Time  " + state.ElapsedSeconds.ToString("0.0") + "s");
-            SetText(best, "Best  " + (state.BestSeconds > 0f ? state.BestSeconds.ToString("0.0") + "s" : "-"));
+            ResultPresentation presentation = ResultPresentation.Create(
+                state.Result, state.Score, state.ElapsedSeconds, state.BestSeconds);
+            SetText(title, presentation.Title);
+            SetText(stars, presentation.Status);
+            SetText(bonus, presentation.Bonus);
+            SetText(score, presentation.Score);
+            SetText(time, presentation.Time);
+            SetText(best, presentation.Best);
         }
     }
 }
