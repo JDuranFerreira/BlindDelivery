@@ -18,6 +18,8 @@ namespace BlindDelivery.Gameplay.UI
         [SerializeField] StyleSheet sharedStyle;
         [SerializeField] StyleSheet screenStyle;
         [SerializeField] string safeAreaElementName = "SafeArea";
+        [SerializeField] Theme theme;
+        [SerializeField] Font pixelFont; // Fallback when no Theme asset is assigned.
 
         VisualElement safeArea;
         Rect lastSafeArea;
@@ -39,6 +41,8 @@ namespace BlindDelivery.Gameplay.UI
             VisualElement root = Root;
             if (sharedStyle != null && !root.styleSheets.Contains(sharedStyle)) root.styleSheets.Add(sharedStyle);
             if (screenStyle != null && !root.styleSheets.Contains(screenStyle)) root.styleSheets.Add(screenStyle);
+
+            ApplyTheme(root);
 
             safeArea = string.IsNullOrEmpty(safeAreaElementName)
                 ? null
@@ -105,6 +109,31 @@ namespace BlindDelivery.Gameplay.UI
             safeArea.style.paddingRight = insets.Right * scaleX;
             safeArea.style.paddingTop = insets.Top * scaleY;
             safeArea.style.paddingBottom = insets.Bottom * scaleY;
+        }
+
+        /// <summary>
+        /// Applies the Inspector-assigned theme (font, colours) to every element in this
+        /// screen. Changing the Theme asset in the Editor updates all screens without code.
+        /// Falls back to the shared Resources theme so no per-screen wiring is required.
+        /// </summary>
+        void ApplyTheme(VisualElement root)
+        {
+            if (root == null) return;
+
+            var effectiveTheme = theme ?? Resources.Load<Theme>("Theme");
+            Font font = effectiveTheme?.pixelFont ?? pixelFont;
+            if (font != null)
+            {
+                var styleFont = new StyleFont(font);
+                foreach (TextElement text in root.Query<TextElement>().ToList())
+                    text.style.unityFont = styleFont;
+            }
+
+            if (effectiveTheme != null)
+            {
+                foreach (VisualElement panel in root.Query<VisualElement>().Class("hud-panel").ToList())
+                    panel.style.backgroundColor = effectiveTheme.panelColor;
+            }
         }
     }
 }

@@ -16,9 +16,6 @@ namespace BlindDelivery.Gameplay.UI
         [SerializeField] Sprite logoSprite;
         [SerializeField] Sprite buttonSprite;
 
-        [Header("Font")]
-        [SerializeField] Font pixeloidFont;
-
         UIManager ui;
         ISceneLoader scenes;
 
@@ -68,7 +65,6 @@ namespace BlindDelivery.Gameplay.UI
             if (buildVersion != null)
             {
                 buildVersion.text = Application.version;
-                ApplyFont(buildVersion);
             }
 
             Button play = Find<Button>("PlayButton");
@@ -76,7 +72,6 @@ namespace BlindDelivery.Gameplay.UI
             {
                 play.clicked += StartGame;
                 ApplyButtonSprite(play);
-                ApplyFont(play);
             }
 
             Button perks = Find<Button>("PerksButton");
@@ -84,7 +79,6 @@ namespace BlindDelivery.Gameplay.UI
             {
                 perks.clicked += OpenShop;
                 ApplyButtonSprite(perks);
-                ApplyFont(perks);
             }
 
             Button settings = Find<Button>("SettingsButton");
@@ -92,17 +86,7 @@ namespace BlindDelivery.Gameplay.UI
             {
                 settings.clicked += OpenSettings;
                 ApplyButtonSprite(settings);
-                ApplyFont(settings);
             }
-        }
-
-        void ApplyFont(VisualElement element)
-        {
-            if (pixeloidFont == null) return;
-            if (element is TextElement text)
-                text.style.unityFont = pixeloidFont;
-            else if (element is Button button)
-                button.style.unityFontDefinition = new StyleFontDefinition(pixeloidFont);
         }
 
         void ApplyButtonSprite(Button button)
