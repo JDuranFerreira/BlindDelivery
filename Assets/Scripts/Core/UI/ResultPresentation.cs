@@ -31,9 +31,9 @@ namespace BlindDelivery.Core.UI
             StarResult result, int score, float elapsedSeconds, float bestSeconds)
         {
             string status = result.Failed ? "No crates reached the door" : result.Rating;
-            string bonus = result.PlusPlus
-                ? "++ GOLD BONUS"
-                : result.BonusStars > 0 ? "+ GOLD BONUS" : string.Empty;
+            string bonus = string.IsNullOrEmpty(result.BonusText)
+                ? string.Empty
+                : result.BonusText + " GOLD BONUS";
 
             return new ResultPresentation(
                 result.Failed ? "RUN FAILED" : "DELIVERED",
