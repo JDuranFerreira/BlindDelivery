@@ -33,18 +33,7 @@ namespace BlindDelivery.Gameplay.UI
 
         void Start()
         {
-            // MainMenu has no ToolkitScreenRegistry (that lives in the Gameplay host), so
-            // Configure() is never called for us. Resolve the UI and scene services directly
-            // from the bootstrap registry, same as ItemPlacementController does.
-            if (ui == null || scenes == null)
-            {
-                if (AppBootstrap.Instance != null)
-                {
-                    AppBootstrap.Instance.Services.TryGet<UIManager>(out ui);
-                    AppBootstrap.Instance.Services.TryGet<ISceneLoader>(out scenes);
-                }
-            }
-
+            // The scene-local composition adapter injects these services during Awake.
             if (ui != null)
             {
                 ui.TryRegisterScreen(this);
@@ -93,6 +82,7 @@ namespace BlindDelivery.Gameplay.UI
             Button perks = Find<Button>("PerksButton");
             if (perks != null)
             {
+                perks.clicked += OpenShop;
                 ApplyButtonSprite(perks);
                 ApplyFont(perks);
             }
@@ -129,6 +119,11 @@ namespace BlindDelivery.Gameplay.UI
         void OpenSettings()
         {
             if (ui != null) _ = ui.PushAsync(ScreenIds.Settings);
+        }
+
+        void OpenShop()
+        {
+            if (ui != null) _ = ui.PushAsync(ScreenIds.Shop);
         }
     }
 }

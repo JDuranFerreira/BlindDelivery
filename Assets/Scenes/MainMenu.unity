@@ -335,6 +335,79 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &961985563
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 961985566}
+  - component: {fileID: 961985565}
+  - component: {fileID: 961985564}
+  m_Layer: 0
+  m_Name: ShopScreen
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &961985564
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961985563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 805776731aa87b54dafec6399c6ef71d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: BlindDelivery.Gameplay::BlindDelivery.Gameplay.UI.ShopScreenView
+  screenId: Shop
+  document: {fileID: 961985565}
+  sharedStyle: {fileID: 7433441132597879392, guid: 77c2f30240b032241b3efe936e40ba17, type: 3}
+  screenStyle: {fileID: 7433441132597879392, guid: dd8cd46411bf87044b0cab31ab1a5db5, type: 3}
+  safeAreaElementName: SafeArea
+--- !u!114 &961985565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961985563}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 19102, guid: 0000000000000000e000000000000000, type: 0}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.UIElements.UIDocument
+  m_PanelSettings: {fileID: 11400000, guid: f5b6f3bc584b99448bff0786ac58eccc, type: 2}
+  m_ParentUI: {fileID: 0}
+  sourceAsset: {fileID: 9197481963319205126, guid: db908799a4b64bb4aa32c0c6aa65914e, type: 3}
+  m_SortingOrder: 0
+  m_Position: 0
+  m_WorldSpaceSizeMode: 1
+  m_WorldSpaceWidth: 1920
+  m_WorldSpaceHeight: 1080
+  m_PivotReferenceSize: 0
+  m_Pivot: 0
+  m_WorldSpaceCollider: {fileID: 0}
+--- !u!4 &961985566
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 961985563}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &989642672
 GameObject:
   m_ObjectHideFlags: 0
@@ -526,7 +599,7 @@ SpriteRenderer:
   m_Size: {x: 4.05, y: 7.483333}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 1
+  m_WasSpriteAssigned: 0
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
 --- !u!4 &1019190829
@@ -579,10 +652,10 @@ MonoBehaviour:
   sharedStyle: {fileID: 7433441132597879392, guid: 77c2f30240b032241b3efe936e40ba17, type: 3}
   screenStyle: {fileID: 7433441132597879392, guid: 4b90fed0698db6d479bc4e2a662d5b33, type: 3}
   safeAreaElementName: SafeArea
-  backgroundSprite: {fileID: 6973161777467305922, guid: 9987ddaf05dfed24b83af09fad4034ef, type: 3}
+  backgroundSprite: {fileID: 21300000, guid: 9987ddaf05dfed24b83af09fad4034ef, type: 3}
   logoSprite: {fileID: -3389904405618910428, guid: e190b039acd967c47b2a2a4493f8a4d2, type: 3}
   buttonSprite: {fileID: 341056991, guid: 98a219154fc990d44940d7562457c387, type: 3}
-  pixeloidFont: {fileID: 0, guid: 90bc51ee8e641b84c869f5e27f5b9eb3, type: 3}
+  pixeloidFont: {fileID: 12800000, guid: 90bc51ee8e641b84c869f5e27f5b9eb3, type: 3}
 --- !u!114 &1071578314
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -631,3 +704,4 @@ SceneRoots:
   - {fileID: 989642675}
   - {fileID: 1015815350}
   - {fileID: 1019190829}
+  - {fileID: 961985566}
