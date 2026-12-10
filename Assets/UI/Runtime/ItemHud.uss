@@ -140,3 +140,12 @@
     color: rgb(170, 185, 200);
     -unity-text-align: middle-center;
 }
+
+.sweep-status {
+    margin-top: var(--space-xs);
+    font-size: var(--font-caption);
+    color: var(--color-accent);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

@@ -22,6 +22,9 @@ namespace BlindDelivery.Core.UI
         /// <summary>Seconds left in prep, for the HUD countdown label.</summary>
         float PrepRemainingSeconds { get; }
 
+        /// <summary>Seconds between sensory sweeps, for the sweep indicator (GDD §8).</summary>
+        float SensoryRefreshSeconds { get; }
+
         ItemType? SelectedTool { get; }
 
         float ToolCooldownSeconds { get; }

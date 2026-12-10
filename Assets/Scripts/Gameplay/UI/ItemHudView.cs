@@ -29,6 +29,7 @@ namespace BlindDelivery.Gameplay.UI
         Label tool;
         Label phase;
         Label cooldown;
+        Label sweep;
         VisualElement cooldownFill;
         VisualElement pointsFill;
         readonly VisualElement[] toolCooldownFills = new VisualElement[6];
@@ -80,6 +81,7 @@ namespace BlindDelivery.Gameplay.UI
             tool = Find<Label>("Tool");
             phase = Find<Label>("Phase");
             cooldown = Find<Label>("Cooldown");
+            sweep = Find<Label>("Sweep");
             cooldownFill = Find<VisualElement>("CooldownFill");
             pointsFill = Find<VisualElement>("PointsFill");
 
@@ -88,6 +90,7 @@ namespace BlindDelivery.Gameplay.UI
             ApplyFont(tool);
             ApplyFont(phase);
             ApplyFont(cooldown);
+            ApplyFont(sweep);
             for (int i = 0; i < toolButtons.Length; i++)
             {
                 int index = i;
@@ -192,6 +195,10 @@ namespace BlindDelivery.Gameplay.UI
             string message = state.SelectedTool.HasValue ? "Tap map to place" : "Select a tool";
             if (remaining > 0f) message = "Cooldown " + remaining.ToString("0.0") + "s";
             SetText(cooldown, message);
+
+            SetText(sweep, state.SensoryRefreshSeconds > 0f
+                ? SweepStatus.For(state.SensoryRefreshSeconds).Status + " " + SweepStatus.For(state.SensoryRefreshSeconds).Refresh
+                : string.Empty);
 
             if (cooldownFill != null)
             {

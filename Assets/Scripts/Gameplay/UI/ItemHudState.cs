@@ -5,6 +5,7 @@ using BlindDelivery.Core.Run;
 using BlindDelivery.Core.UI;
 using BlindDelivery.Gameplay.Items;
 using BlindDelivery.Gameplay.Movement;
+using BlindDelivery.Gameplay.Sensory;
 using UnityEngine;
 
 namespace BlindDelivery.Gameplay.UI
@@ -17,6 +18,7 @@ namespace BlindDelivery.Gameplay.UI
     public sealed class ItemHudState : MonoBehaviour, IItemHudState, ISceneServiceConsumer
     {
         [SerializeField] ItemPlacementController items;
+        [SerializeField] SensorySystem sensory;
 
         RunContextProvider runs;
 
@@ -33,6 +35,7 @@ namespace BlindDelivery.Gameplay.UI
         public void BindLevel()
         {
             if (items == null) items = FindAnyObjectByType<ItemPlacementController>();
+            if (sensory == null) sensory = FindAnyObjectByType<SensorySystem>();
         }
 
         /// <summary>
@@ -72,6 +75,8 @@ namespace BlindDelivery.Gameplay.UI
         public bool IsPreparing => runs != null && runs.Snapshot.IsPreparing;
 
         public float PrepRemainingSeconds => runs != null ? runs.Snapshot.PrepRemaining : 0f;
+
+        public float SensoryRefreshSeconds => sensory != null ? sensory.RefreshSeconds : 0f;
 
         public ItemType? SelectedTool => items != null ? items.SelectedType : null;
 

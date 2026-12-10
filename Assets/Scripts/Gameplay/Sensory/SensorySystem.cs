@@ -39,6 +39,9 @@ namespace BlindDelivery.Gameplay.Sensory
 
         public SensoryReading LastReading { get; private set; }
 
+        /// <summary>Seconds between sensory sweeps, exposed so the HUD can show the sweep rate.</summary>
+        public float RefreshSeconds => refreshSeconds;
+
         void OnEnable() => BindLevel();
 
         /// <summary>Re-resolve level-owned collaborators after the host swaps the level instance.</summary>

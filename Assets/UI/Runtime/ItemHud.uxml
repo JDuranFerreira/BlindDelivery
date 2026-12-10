@@ -16,6 +16,7 @@
                     <ui:VisualElement name="CooldownFill" class="hud-meter-fill" />
                 </ui:VisualElement>
                 <ui:Label name="Cooldown" text="Select a tool" class="hud-caption cooldown-label" />
+                <ui:Label name="Sweep" text="" class="hud-caption sweep-status" />
             </ui:VisualElement>
             <ui:VisualElement name="Toolbar" class="toolbar">
                 <ui:Button name="Tool0" class="hud-button tool-button"><ui:Image name="ToolIcon0" class="tool-icon" /><ui:VisualElement name="ToolCooldown0" class="tool-cooldown" /><ui:Label name="ToolCount0" class="tool-count" text="" /></ui:Button>
