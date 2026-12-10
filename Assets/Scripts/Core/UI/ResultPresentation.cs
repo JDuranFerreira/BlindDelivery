@@ -44,7 +44,7 @@ namespace BlindDelivery.Core.UI
                 "Best  " + (bestSeconds > 0f ? FormatSeconds(bestSeconds) : "-"));
         }
 
-        static string FormatSeconds(float seconds)
+        internal static string FormatSeconds(float seconds)
             => seconds.ToString("0.0", CultureInfo.InvariantCulture) + "s";
     }
 }

@@ -197,8 +197,14 @@ namespace BlindDelivery.Gameplay.UI
             SetText(cooldown, message);
 
             SetText(sweep, state.SensoryRefreshSeconds > 0f
-                ? SweepStatus.For(state.SensoryRefreshSeconds).Status + " " + SweepStatus.For(state.SensoryRefreshSeconds).Refresh
+                ? SweepStatusText(state.SensoryRefreshSeconds)
                 : string.Empty);
+
+            static string SweepStatusText(float refreshSeconds)
+            {
+                SweepStatus sweep = SweepStatus.For(refreshSeconds);
+                return sweep.Status + " " + sweep.Refresh;
+            }
 
             if (cooldownFill != null)
             {

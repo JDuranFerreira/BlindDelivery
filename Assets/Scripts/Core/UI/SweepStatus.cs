@@ -20,10 +20,7 @@ namespace BlindDelivery.Core.UI
 
         public static SweepStatus For(float refreshSeconds)
         {
-            return new SweepStatus("ECHO", FormatSeconds(refreshSeconds));
+            return new SweepStatus("ECHO", ResultPresentation.FormatSeconds(refreshSeconds));
         }
-
-        static string FormatSeconds(float seconds)
-            => seconds.ToString("0.0", CultureInfo.InvariantCulture) + "s";
     }
 }
