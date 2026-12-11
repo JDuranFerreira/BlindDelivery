@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blind Delivery — UI Editing Guide</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; max-width: 1100px; margin: 0 auto; padding: 24px; background: #f4f6f8; }
+  h1 { font-size: 28px; color: #f0c674; margin-bottom: 8px; }
+  h2 { font-size: 20px; color: #477fb2; border-bottom: 2px solid #477fb2; padding-bottom: 6px; margin-top: 32px; }
+  h3 { font-size: 16px; color: #212937; margin-top: 20px; }
+  p { margin: 10px 0; }
+  code { background: #eef2f5; padding: 2px 6px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; color: #c7254e; }
+  pre { background: #1e1e2e; color: #d4d4d4; padding: 14px; border-radius: 6px; overflow-x: auto; font-size: 13px; }
+  .card { background: #ffffff; border-radius: 8px; padding: 20px; margin: 20px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.08); border: 1px solid #e2e6ea; }
+  .card img { max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 6px; background: #000; display: block; margin: 12px auto; }
+  .figcaption { text-align: center; color: #6b7a8d; font-size: 13px; margin-top: 4px; font-style: italic; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 768px) { .two-col { grid-template-columns: 1fr; } body { padding: 12px; } }
+  .badge { display: inline-block; background: #eef2f5; color: #477fb2; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-right: 6px; }
+  .note { background: #fff6e6; border-left: 4px solid #f0c674; padding: 12px 16px; margin: 14px 0; border-radius: 4px; }
+  .warning { background: #fdecea; border-left: 4px solid #d73a4a; padding: 12px 16px; margin: 14px 0; border-radius: 4px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+  th, td { border: 1px solid #d7dfe5; padding: 8px 10px; text-align: left; }
+  th { background: #eef2f5; color: #212937; font-weight: 600; }
+  tr:nth-child(even) { background: #f8fafb; }
+  .mono { font-family: Consolas, 'Courier New', monospace; }
+  ul { padding-left: 20px; }
+  li { margin: 6px 0; }
+</style>
+</head>
+<body>
+
+<h1>Blind Delivery — UI Editing Guide</h1>
+<p>A quick reference for editing the UI Toolkit interface in <strong>Blind Delivery</strong> (Unity 6, C#). All screens use UI Toolkit (.uxml + .uss) driven by C# view classes.</p>
+
+<div class="card">
+  <h2>1. What powers the UI?</h2>
+  <p>Blind Delivery uses <strong>Unity UI Toolkit</strong> (modern, CSS-like stylesheets), not uGUI Canvas. Every screen has three parts:</p>
+  <table>
+    <tr><th>File type</th><th>Extension</th><th>Purpose</th><th>Example</th></tr>
+    <tr><td>Markup</td><td><code>.uxml</code></td><td>Element hierarchy (what's on screen)</td><td><code>ItemHud.uxml</code></td></tr>
+    <tr><td>Stylesheet</td><td><code>.uss</code></td><td>Look &amp; feel (colors, sizes, layout)</td><td><code>ItemHud.uss</code></td></tr>
+    <tr><td>View code</td><td><code>.cs</code></td><td>Connects data to elements (runs at runtime)</td><td><code>ItemHudView.cs</code></td></tr>
+  </table>
+  <p>Shared theme lives in <code>Assets/UI/Theme/Common.uss</code> (colors, spacing, type sizes, tokens). A <code>Theme</code> ScriptableObject at <code>Assets/Resources/Theme.asset</code> holds the pixel font and panel colors.</p>
+</div>
+
+<div class="card">
+  <h2>2. Screen map</h2>
+  <table>
+    <tr><th>Screen</th><th>UXML</th><th>USS</th><th>View class</th><th>Shows</th></tr>
+    <tr><td>Main Menu</td><td><code>MainMenu.uxml</code></td><td><code>MainMenu.uss</code></td><td><code>MainMenuView.cs</code></td><td>Logo, START / PERKS / SETTINGS</td></tr>
+    <tr><td>Item HUD</td><td><code>ItemHud.uxml</code></td><td><code>ItemHud.uss</code></td><td><code>ItemHudView.cs</code></td><td>Prep countdown, crates, points, tool toolbar, sweep, shop/reset</td></tr>
+    <tr><td>Result</td><td><code>ResultScreen.uxml</td><td><code>ResultScreen.uss</code></td><td><code>ResultScreenView.cs</code></td><td>DELIVERED / RUN FAILED, stars, score, time, best, REPLAY / NEXT</td></tr>
+    <tr><td>Settings</td><td><code>SettingsScreen.uxml</td><td><code>SettingsScreen.uss</code></td><td><code>SettingsScreenView.cs</td><td>Haptics, contrast, assist mode, text scale, colorblind palette</td></tr>
+    <tr><td>Shop</td><td><code>ShopScreen.uxml</td><td><code>ShopScreen.uss</td><td><code>ShopScreenView.cs</td><td>Upgrade catalog, credits/stars wallet, BUY buttons</td></tr>
+    <tr><td>Extra Allocation</td><td><code>ExtraAllocation.uxml</td><td><code>ExtraAllocation.uss</td><td><code>ExtraAllocationScreenView.cs</td><td>Pre-level tool spend menu</td></tr>
+  </table>
+</div>
+
+<div class="card">
+  <h2>3. Where the screens live</h2>
+  <ul>
+    <li><code>Assets/UI/Theme/Common.uss</code> — shared colors, spacing, type sizes, touch targets (<strong>edit here for global style changes</strong>)</li>
+    <li><code>Assets/UI/Runtime/*.uxml</code> — markup for each screen</li>
+    <li><code>Assets/UI/Runtime/*.uss</code> — per-screen layout</li>
+    <li><code>Assets/Scripts/Gameplay/UI/*.cs</code> — view code (data binding only, don't hardcode colors here)</li>
+    <li><code>Assets/Resources/Theme.asset</code> — Inspector-assignable pixel font + panel colors</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h2>4. How to edit without code</h2>
+  <h3>Change colors, fonts, spacing</h3>
+  <ol>
+    <li>Select <code>Assets/Resources/Theme.asset</code> in the Project window.</li>
+    <li>In the Inspector, change <strong>Pixel Font</strong>, <strong>Panel Color</strong>, <strong>Accent Color</strong>, <strong>Text Color</strong>, or <strong>Base Font Size</strong>.</li>
+    <li>All screens pick it up automatically at runtime — no code change needed.</li>
+  </ol>
+  <h3>Change layout of one screen</h3>
+  <ol>
+    <li>Open the matching <code>.uxml</code> (UI Builder) to add/remove/rearrange elements.</li>
+    <li>Open the matching <code>.uss</code> to change sizes, colors, margins.</li>
+    <li>If you rename an element in UXML, update the <code>Find&lt;Label&gt;("Name")</code> call in the matching view .cs file.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>5. Screenshots — current look at 320×480</h2>
+
+  <h3>Item HUD (new minimal design)</h3>
+  <img src="hud-design.png" alt="Minimal Item HUD at 320x480: credits counter top-left, prep countdown center, full playfield visible, selected tool bottom-center, two circular action buttons bottom-right">
+  <p class="figcaption">Final design: credits counter top-left, prep countdown centered, full playfield visible, and two circular action buttons bottom-right — matching the intended reference.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>Item HUD before fix</h3>
+      <img src="hud-02.png" alt="Item HUD with oversized text scaling applied, text colliding with elements">
+      <p class="figcaption">Text Scale above 1× made text overflow the panel — fixed by keeping <code>.status-panel</code> at a fixed <code>height: 108px</code>.</p>
+    </div>
+    <div>
+      <h3>Result screen — failed run</h3>
+      <img src="result-01.png" alt="Result screen showing RUN FAILED, status line wrapping inside panel, score/time/best stats, REPLAY/NEXT buttons">
+      <p class="figcaption">Status line wraps inside the panel; stats grouped; actions in bottom action bar.</p>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3>Shop screen (via PERKS)</h3>
+      <img src="shop-03.png" alt="Shop screen showing upgrades catalog with credits/stars wallet and BUY buttons">
+      <p class="figcaption">PERKS button on Main Menu now opens this shop overlay.</p>
+    </div>
+    <div>
+      <h3>Result screen — wrapped status</h3>
+      <img src="sweep-04.png" alt="Result screen showing status line wrapping on two lines inside the panel">
+      <p class="figcaption">Long status text wraps instead of running off-screen.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>6. Item toolbar &amp; placement UI</h2>
+  <p>The redesigned HUD shows only the currently selected tool at bottom-center (icon + remaining count). The full list of granted tools and their cooldowns is managed by gameplay code, not a visible 6-slot toolbar:</p>
+  <table>
+    <tr><th>Element</th><th>Meaning</th></tr>
+    <tr><td>Selected tool icon (<code>SelectedToolIcon</code>)</td><td>Sprite of the active item (JumpPad, Cardbox, Bridge, Crate, BubbleGum, Oil), mapped by <code>ItemType</code> enum index in <code>IconFor()</code>.</td></tr>
+    <tr><td>Count (<code>SelectedToolCount</code>)</td><td>Instances still available for the selected tool, from <code>state.RemainingFor()</code>.</td></tr>
+    <tr><td>Prep countdown (<code>PrepCountdown</code>)</td><td>Large number in screen center during prep (e.g. "5", "3"); hidden once the run starts.</td></tr>
+    <tr><td>Credits (<code>Credits</code>)</td><td>Point pool / credits counter top-left next to the coin icon.</td></tr>
+  </table>
+  <div class="note">
+    <strong>Placement flow (GDD §8):</strong> select a tool → tap a valid spot on the map (green ghost) → item commits. Hold a placed item to drag/move it. Long-press the ghost to cancel placement. Red ghost = invalid (overlaps solids/objects or taps on UI/HUD).
+  </div>
+  <p class="figcaption">HUD lives in <code>ItemHud.uxml</code> styled by <code>ItemHud.uss</code>. View code: <code>ItemHudView.cs</code>. State from <code>IItemHudState</code>.</p>
+
+  <div class="two-col">
+    <div>
+      <h3>Sweep status</h3>
+      <img src="sweep-04.png" alt="ECHO 0.1s sweep status in the HUD status panel">
+      <p class="figcaption">Echolocation sweep rate shown in the HUD status panel ("ECHO 0.1s"), sourced from <code>SensorySystem.RefreshSeconds</code>.</p>
+    </div>
+    <div>
+      <h3>Bottom action bar</h3>
+      <img src="hud-fixed.png" alt="Bottom action bar with Reset and Shop buttons">
+      <p class="figcaption">Reset (restart level) and Shop (open upgrades) buttons in the bottom action bar, one-thumb reachable.</p>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>7. Key files to touch</h2>
+  <table>
+    <tr><th>Goal</th><th>File</th><th>Notes</th></tr>
+    <tr><td>Global colors / spacing / type scale</td><td><code>Assets/UI/Theme/Common.uss</code></td><td>Named tokens like <code>--color-panel</code>, <code>--font-title</code></td></tr>
+    <tr><td>Pixel font + panel colors (all screens)</td><td><code>Assets/Resources/Theme.asset</code></td><td>Inspector-driven, no code</td></tr>
+    <tr><td>HUD layout / stats / meters</td><td><code>ItemHud.uxml</code> + <code>ItemHud.uss</code></td><td>View: <code>ItemHudView.cs</code></td></tr>
+    <tr><td>Result screen layout</td><td><code>ResultScreen.uxml</code> + <code>ResultScreen.uss</code></td><td>View: <code>ResultScreenView.cs</code>, strings from <code>ResultPresentation.cs</code></td></tr>
+    <tr><td>Main Menu buttons</td><td><code>MainMenu.uxml</code> + <code>MainMenu.uss</code></td><td>View: <code>MainMenuView.cs</code> (PERKS → shop now wired)</td></tr>
+    <tr><td>Settings (text scale, contrast, palette)</td><td><code>SettingsScreen.uxml</code> + <code>SettingsScreenView.cs</code></td><td>Writes to <code>ISettingsService.TextScale</code> etc.</td></tr>
+  </table>
+</div>
+
+<div class="card note">
+  <h3>Important gotchas</h3>
+  <ul>
+    <li><strong>UI Builder preview ≠ running game.</strong> The preview uses the Editor window size and default font; the game uses a 320×480 reference resolution, the pixel font, safe-area insets, and the persisted Text Scale (1–2×). Always verify at 320×480 in Play mode.</li>
+    <li><strong>Text Scale is player-persisted.</strong> If text looks huge, check Settings → Text Scale — it's saved between sessions.</li>
+    <li><strong>Don't hardcode colors in .cs files.</strong> Use the <code>Theme</code> asset or USS tokens so changes are editor-driven.</li>
+    <li><strong>Element names matter.</strong> The C# views look up elements by <code>name</code> (e.g. <code>Find&lt;Label&gt;("Crates")</code>). Renaming in UXML without updating C# breaks binding silently.</li>
+  </ul>
+</div>
+
+<div class="card warning">
+  <h3>Working tree safety</h3>
+  <p>This project is a git repo with pre-existing uncommitted changes (scenes, sprite meta, screenshots). Before editing scene files (.unity), check <code>git status</code> so you don't overwrite someone else's work. Commit only the files you intentionally change.</p>
+</div>
+
+<div class="card">
+  <h2>8. Verification checklist</h2>
+  <ul>
+    <li>[ ] Open Play mode at <strong>320×480 portrait</strong> resolution</li>
+    <li>[ ] Check text at <strong>Text Scale = 2×</strong> (worst case)</li>
+    <li>[ ] Confirm no element overlaps another</li>
+    <li>[ ] Confirm REPLAY / NEXT / PERKS / shop buttons work</li>
+    <li>[ ] Run EditMode tests: <code>unity test --mode editor</code> (should be green)</li>
+  </ul>
+</div>
+
+<p style="margin-top: 32px; color: #6b7a8d; font-size: 12px;">Blind Delivery — Unity 6 (6000.6.3f1) · UI Toolkit · Editor-driven theming guide</p>
+
+</body>
+</html>
