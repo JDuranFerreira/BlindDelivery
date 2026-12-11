@@ -10,8 +10,8 @@ using UnityEngine.UIElements;
 namespace BlindDelivery.Gameplay.UI
 {
     /// <summary>
-    /// The item toolbar screen. All reusable plumbing lives in ToolkitScreenView; this class only
-    /// renders IItemHudState and reports whether the pointer is over its toolbar.
+    /// Minimal item HUD: credits counter top-left, prep countdown center,
+    /// selected tool bottom-center, circular action buttons bottom-right.
     /// </summary>
     public sealed class ItemHudView : ToolkitScreenView, IPointerBlocker, ISceneServiceConsumer
     {
@@ -19,35 +19,21 @@ namespace BlindDelivery.Gameplay.UI
         [SerializeField] UnityEngine.Object stateSource;
         [SerializeField] Sprite[] toolIcons = new Sprite[11];
 
-        readonly Button[] toolButtons = new Button[6];
-        readonly Image[] toolImages = new Image[6];
-        Label crates;
-        Label points;
-        Label tool;
-        Label phase;
-        Label cooldown;
-        Label sweep;
-        VisualElement cooldownFill;
-        VisualElement pointsFill;
-        readonly VisualElement[] toolCooldownFills = new VisualElement[6];
-        readonly Label[] toolCounts = new Label[6];
-        Button shopButton;
-        Button resetButton;
+        Label credits;
+        Image creditsIcon;
+        Label prepCountdown;
+        Image selectedToolIcon;
+        Label selectedToolCount;
+
         IItemHudState state;
         UIManager ui;
         LevelHost runReset;
-        bool pointerOverToolbar;
         float lastUiClick;
 
-        public bool BlocksWorldInput => pointerOverToolbar || Time.unscaledTime - lastUiClick < 0.25f;
+        public bool BlocksWorldInput => Time.unscaledTime - lastUiClick < 0.25f;
 
-        /// <summary>
-        /// A hidden HUD never receives PointerLeaveEvent. Clearing the latched toolbar flag on
-        /// every hide path is what lets world taps work again after an overlay closes.
-        /// </summary>
         public override Task HideAsync(CancellationToken token = default)
         {
-            pointerOverToolbar = false;
             lastUiClick = 0f;
             return base.HideAsync(token);
         }
@@ -73,33 +59,11 @@ namespace BlindDelivery.Gameplay.UI
                 }
             }
 
-            crates = Find<Label>("Crates");
-            points = Find<Label>("Points");
-            tool = Find<Label>("Tool");
-            phase = Find<Label>("Phase");
-            cooldown = Find<Label>("Cooldown");
-            sweep = Find<Label>("Sweep");
-            cooldownFill = Find<VisualElement>("CooldownFill");
-            pointsFill = Find<VisualElement>("PointsFill");
-
-            for (int i = 0; i < toolButtons.Length; i++)
-            {
-                int index = i;
-                toolButtons[i] = Find<Button>("Tool" + i);
-                toolImages[i] = Find<Image>("ToolIcon" + i);
-                toolCooldownFills[i] = Find<VisualElement>("ToolCooldown" + i);
-                toolCounts[i] = Find<Label>("ToolCount" + i);
-                if (toolButtons[i] == null) continue;
-
-                toolButtons[i].clicked += () => OnToolClicked(index);
-            }
-
-            VisualElement toolbar = UQueryExtensions.Query(root, "Toolbar").First();
-            if (toolbar != null)
-            {
-                toolbar.RegisterCallback<PointerEnterEvent>(_ => pointerOverToolbar = true);
-                toolbar.RegisterCallback<PointerLeaveEvent>(_ => pointerOverToolbar = false);
-            }
+            credits = Find<Label>("Credits");
+            creditsIcon = Find<Image>("CreditsIcon");
+            prepCountdown = Find<Label>("PrepCountdown");
+            selectedToolIcon = Find<Image>("SelectedToolIcon");
+            selectedToolCount = Find<Label>("SelectedToolCount");
 
             shopButton = Find<Button>("ShopButton");
             if (shopButton != null)
@@ -114,9 +78,10 @@ namespace BlindDelivery.Gameplay.UI
                 resetButton.tooltip = "Restart level";
                 resetButton.clicked += ResetRun;
             }
-
-            Label hint = Find<Label>("Hint");
         }
+
+        Button shopButton;
+        Button resetButton;
 
         void OpenShop()
         {
@@ -144,105 +109,51 @@ namespace BlindDelivery.Gameplay.UI
         {
             if (state == null) return;
 
-            SetText(crates, "Crates " + state.Crates);
-            SetText(points, "Points " + state.Points);
+            // Credits counter top-left
+            SetText(credits, state.Points.ToString());
 
-            if (pointsFill != null)
-            {
-                float pool = state.MaxPoints > 0 ? Mathf.Clamp01((float)state.Points / state.MaxPoints) : 0f;
-                pointsFill.style.width = new StyleLength(Length.Percent(pool * 100f));
-            }
-            if (phase != null)
+            // Prep countdown center (only during prep)
+            if (prepCountdown != null)
             {
                 if (state.IsPreparing)
                 {
-                    phase.text = "PREP " + Mathf.CeilToInt(state.PrepRemainingSeconds);
-                    phase.AddToClassList("preparing");
+                    prepCountdown.style.display = DisplayStyle.Flex;
+                    prepCountdown.text = Mathf.CeilToInt(state.PrepRemainingSeconds).ToString();
                 }
                 else
                 {
-                    phase.text = "GO!";
-                    phase.RemoveFromClassList("preparing");
+                    prepCountdown.style.display = DisplayStyle.None;
                 }
             }
 
-            SetText(tool, "Tool: " + (state.SelectedTool.HasValue ? state.SelectedTool.Value.ToString() : "none"));
-
-            float remaining = state.ToolCooldownSeconds;
-            string message = state.SelectedTool.HasValue ? "Tap map to place" : "Select a tool";
-            if (remaining > 0f) message = "Cooldown " + remaining.ToString("0.0") + "s";
-            SetText(cooldown, message);
-
-            SetText(sweep, state.SensoryRefreshSeconds > 0f
-                ? SweepStatusText(state.SensoryRefreshSeconds)
-                : string.Empty);
-
-            static string SweepStatusText(float refreshSeconds)
+            // Selected tool bottom-center
+            if (state.SelectedTool.HasValue)
             {
-                SweepStatus sweep = SweepStatus.For(refreshSeconds);
-                return sweep.Status + " " + sweep.Refresh;
+                if (selectedToolIcon != null)
+                    selectedToolIcon.sprite = IconFor(state.SelectedTool.Value);
+
+                int remaining = state.RemainingFor(state.SelectedTool.Value);
+                SetText(selectedToolCount, remaining.ToString());
+
+                if (selectedToolIcon != null) selectedToolIcon.style.display = DisplayStyle.Flex;
+                if (selectedToolCount != null) selectedToolCount.style.display = DisplayStyle.Flex;
             }
-
-            if (cooldownFill != null)
+            else
             {
-                float ratio = state.ToolCooldownRatio;
-                cooldownFill.style.width = new StyleLength(Length.Percent(ratio * 100f));
-                if (remaining > 0f) cooldownFill.AddToClassList("cooling");
-                else cooldownFill.RemoveFromClassList("cooling");
-            }
-
-            for (int i = 0; i < toolButtons.Length; i++)
-            {
-                if (toolButtons[i] == null) continue;
-
-                if (i >= state.Tools.Count)
-                {
-                    // This level does not grant this slot — hide it instead of showing a dimmed
-                    // icon for an item the player can never use.
-                    toolButtons[i].style.display = DisplayStyle.None;
-                    if (toolCooldownFills[i] != null)
-                        toolCooldownFills[i].style.width = new StyleLength(Length.Percent(0f));
-                    SetText(toolCounts[i], string.Empty);
-                    continue;
-                }
-
-                toolButtons[i].style.display = DisplayStyle.Flex;
-                ItemType slotType = state.Tools[i];
-                if (toolImages[i] != null) toolImages[i].sprite = IconFor(slotType);
-
-                // Availability comes from the factory built in ItemPlacementController.Start(),
-                // which runs AFTER this view's OnEnable binds the buttons. Refresh every frame so
-                // buttons unlock as soon as the tools exist instead of staying disabled forever.
-                bool available = state.IsToolAvailable(slotType) && state.RemainingFor(slotType) > 0;
-                toolButtons[i].SetEnabled(available);
-                if (available) toolButtons[i].RemoveFromClassList("unavailable");
-                else toolButtons[i].AddToClassList("unavailable");
-
-                SetText(toolCounts[i], state.RemainingFor(slotType).ToString());
-
-                if (state.SelectedTool == slotType) toolButtons[i].AddToClassList("selected");
-                else toolButtons[i].RemoveFromClassList("selected");
-
-                if (toolCooldownFills[i] != null)
-                {
-                    float fill = state.CooldownRatioFor(slotType);
-                    toolCooldownFills[i].style.width = new StyleLength(Length.Percent(fill * 100f));
-                }
+                if (selectedToolIcon != null) selectedToolIcon.style.display = DisplayStyle.None;
+                if (selectedToolCount != null) selectedToolCount.style.display = DisplayStyle.None;
             }
         }
 
         Sprite IconFor(ItemType type)
         {
-            // toolIcons must be ordered by ItemType enum value in the Inspector. Level objects
-            // never reach the HUD, but their indices keep the later player tools in the right slots.
             int index = (int)type;
             return index >= 0 && index < toolIcons.Length ? toolIcons[index] : null;
         }
 
-        void OnToolClicked(int index)
+        protected static void SetText(Label label, string value)
         {
-            lastUiClick = Time.unscaledTime;
-            state?.SelectTool(index);
+            if (label != null) label.text = value;
         }
     }
 }

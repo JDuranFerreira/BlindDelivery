@@ -1,35 +1,38 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <ui:VisualElement name="Root" class="hud-root safe-area">
         <ui:VisualElement name="SafeArea" class="safe-area">
-            <ui:VisualElement name="StatusPanel" class="status-panel hud-panel">
-                <ui:Label name="Title" text="BLIND DELIVERY" class="hud-title" />
-                <ui:Label name="Phase" text="" class="hud-phase" />
-                <ui:VisualElement class="stats-row">
-                    <ui:Label name="Crates" text="" class="hud-stat" />
-                    <ui:Label name="Points" text="" class="hud-stat" />
-                    <ui:Label name="Tool" text="" class="hud-stat tool-stat" />
-                </ui:VisualElement>
-                <ui:VisualElement name="PointsTrack" class="hud-meter points-track">
-                    <ui:VisualElement name="PointsFill" class="hud-meter-fill points-fill" />
-                </ui:VisualElement>
-                <ui:VisualElement name="CooldownTrack" class="hud-meter cooldown-track">
-                    <ui:VisualElement name="CooldownFill" class="hud-meter-fill" />
-                </ui:VisualElement>
-                <ui:Label name="Cooldown" text="Select a tool" class="hud-caption cooldown-label" />
-                <ui:Label name="Sweep" text="" class="hud-caption sweep-status" />
+            <!-- Top-left: credits / stars counter -->
+            <ui:VisualElement name="CreditsBar" class="credits-bar">
+                <ui:Image name="CreditsIcon" class="credits-icon"/>
+                <ui:Label name="Credits" text="0" class="credits-value"/>
             </ui:VisualElement>
-            <ui:VisualElement name="Toolbar" class="toolbar">
-                <ui:Button name="Tool0" class="hud-button tool-button"><ui:Image name="ToolIcon0" class="tool-icon" /><ui:VisualElement name="ToolCooldown0" class="tool-cooldown" /><ui:Label name="ToolCount0" class="tool-count" text="" /></ui:Button>
-                <ui:Button name="Tool1" class="hud-button tool-button"><ui:Image name="ToolIcon1" class="tool-icon" /><ui:VisualElement name="ToolCooldown1" class="tool-cooldown" /><ui:Label name="ToolCount1" class="tool-count" text="" /></ui:Button>
-                <ui:Button name="Tool2" class="hud-button tool-button"><ui:Image name="ToolIcon2" class="tool-icon" /><ui:VisualElement name="ToolCooldown2" class="tool-cooldown" /><ui:Label name="ToolCount2" class="tool-count" text="" /></ui:Button>
-                <ui:Button name="Tool3" class="hud-button tool-button"><ui:Image name="ToolIcon3" class="tool-icon" /><ui:VisualElement name="ToolCooldown3" class="tool-cooldown" /><ui:Label name="ToolCount3" class="tool-count" text="" /></ui:Button>
-                <ui:Button name="Tool4" class="hud-button tool-button"><ui:Image name="ToolIcon4" class="tool-icon" /><ui:VisualElement name="ToolCooldown4" class="tool-cooldown" /><ui:Label name="ToolCount4" class="tool-count" text="" /></ui:Button>
-                <ui:Button name="Tool5" class="hud-button tool-button"><ui:Image name="ToolIcon5" class="tool-icon" /><ui:VisualElement name="ToolCooldown5" class="tool-cooldown" /><ui:Label name="ToolCount5" class="tool-count" text="" /></ui:Button>
-                <ui:Label name="Hint" text="Tap a tool, then the map. Drag to move. Reach the door." class="hud-caption hint" />
+
+            <!-- Center: prep countdown (shown only before the run starts) -->
+            <ui:VisualElement name="CountdownLayer" class="countdown-layer">
+                <ui:Label name="PrepCountdown" text="5" class="prep-countdown"/>
             </ui:VisualElement>
+
+            <!-- Bottom center: selected tool + count -->
+            <ui:VisualElement name="ToolLayer" class="tool-layer">
+                <ui:VisualElement name="ToolDisplay" class="tool-display">
+                    <ui:Image name="SelectedToolIcon" class="selected-tool-icon"/>
+                    <ui:Label name="SelectedToolCount" text="1" class="selected-tool-count"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+
+            <!-- Bottom right: action buttons -->
             <ui:VisualElement name="ActionBar" class="action-bar hud-actions">
-                <ui:Button name="ResetButton" class="hud-button square-button reset-button"><ui:VisualElement class="reset-glyph"><ui:VisualElement class="reset-glyph-arrow" /></ui:VisualElement></ui:Button>
-                <ui:Button name="ShopButton" class="hud-button square-button shop-button"><ui:VisualElement class="shop-glyph"><ui:VisualElement class="shop-glyph-handle" /><ui:VisualElement class="shop-glyph-bag" /></ui:VisualElement></ui:Button>
+                <ui:Button name="ResetButton" class="hud-button circular-button reset-button">
+                    <ui:VisualElement class="reset-glyph">
+                        <ui:VisualElement class="reset-glyph-arrow"/>
+                    </ui:VisualElement>
+                </ui:Button>
+                <ui:Button name="ShopButton" class="hud-button circular-button shop-button">
+                    <ui:VisualElement class="shop-glyph">
+                        <ui:VisualElement class="shop-glyph-handle"/>
+                        <ui:VisualElement class="shop-glyph-bag"/>
+                    </ui:VisualElement>
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
     </ui:VisualElement>

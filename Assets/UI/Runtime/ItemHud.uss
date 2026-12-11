@@ -5,146 +5,95 @@
     pointer-events: none;
 }
 
-.status-panel {
+/* Top-left credits / stars counter */
+.credits-bar {
+    position: absolute;
+    top: var(--space-sm);
+    left: var(--space-sm);
+    flex-direction: row;
+    align-items: center;
+    pointer-events: auto;
+}
+
+.credits-icon {
+    width: 20px;
+    height: 20px;
+    margin-right: var(--space-xs);
+}
+
+.credits-value {
+    font-size: var(--font-body);
+    color: var(--color-text);
+    -unity-font-style: bold;
+}
+
+/* Center: prep countdown layer (centers the label via flex) */
+.countdown-layer {
     position: absolute;
     top: 0;
     left: 0;
     right: 0;
-    height: 108px;
-    padding: var(--space-sm) 10px;
-}
-
-.hud-phase {
-    font-size: 11px;
-    min-height: 14px;
-    color: var(--color-title);
-    -unity-font-style: bold;
-    letter-spacing: 1px;
-}
-
-.hud-phase.preparing {
-    color: rgb(120, 220, 160);
-}
-
-.stats-row {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: var(--space-xs);
-}
-
-/* Scaled-up text must not squeeze the point/cooldown meters out of the panel. */
-.status-panel .hud-meter {
-    flex-shrink: 0;
-}
-
-.tool-stat {
-    color: rgb(120, 200, 245);
-}
-
-.hud-stat {
-    min-width: 0;
-    min-height: 16px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.points-track {
-    margin-top: 6px;
-}
-
-.points-fill {
-    background-color: var(--color-title);
-}
-
-.cooldown-track {
-    margin-top: 6px;
-}
-
-.cooldown-label {
-    min-height: 16px;
-    margin-top: 2px;
-}
-
-.toolbar {
-    position: absolute;
-    bottom: 48px;
-    left: 0;
-    right: 0;
-    height: 56px;
-    flex-direction: row;
+    bottom: 0;
     align-items: center;
     justify-content: center;
-    pointer-events: auto;
-}
-
-.tool-button {
-    width: 36px;
-    height: 48px;
-    flex-grow: 0;
-    flex-shrink: 0;
-    margin-right: 3px;
-    margin-left: 3px;
-    padding: 3px;
-    overflow: hidden;
-}
-
-.tool-icon {
-    width: 100%;
-    height: 100%;
-}
-
-.tool-cooldown {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 0%;
-    height: 3px;
-    background-color: rgb(240, 140, 80);
-}
-
-.tool-button.unavailable {
-    background-color: rgb(20, 24, 31);
-}
-
-.tool-button.unavailable .tool-icon {
-    opacity: 0.3;
-}
-
-.tool-count {
-    position: absolute;
-    top: 1px;
-    right: 2px;
-    font-size: var(--font-caption);
-    padding: 0;
-    margin: 0;
-    color: rgb(240, 245, 250);
     pointer-events: none;
 }
 
-.tool-button.unavailable .tool-count {
-    color: rgb(150, 160, 170);
+.prep-countdown {
+    font-size: 36px;
+    color: var(--color-text);
+    -unity-font-style: bold;
+    display: none;
 }
 
-.hint {
+/* Bottom center: selected tool + count */
+.tool-layer {
     position: absolute;
-    bottom: 110px;
+    bottom: 90px;
     left: 0;
     right: 0;
-    padding: 0 6px;
-    font-size: 9px;
-    white-space: normal;
-    color: rgb(170, 185, 200);
-    -unity-text-align: middle-center;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
 }
 
-.sweep-status {
-    margin-top: var(--space-xs);
+.tool-display {
+    flex-direction: column;
+    align-items: center;
+}
+
+.selected-tool-icon {
+    width: 48px;
+    height: 48px;
+}
+
+.selected-tool-count {
     font-size: var(--font-caption);
-    color: var(--color-accent);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    color: var(--color-text);
+    margin-top: var(--space-xs);
+}
+
+/* Bottom right: circular action buttons */
+.action-bar.hud-actions {
+    position: absolute;
+    bottom: var(--space-sm);
+    right: var(--space-sm);
+    flex-direction: row;
+    pointer-events: auto;
+}
+
+.circular-button {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    margin-left: 8px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.circular-button .reset-glyph,
+.circular-button .shop-glyph {
+    width: 20px;
+    height: 20px;
 }
